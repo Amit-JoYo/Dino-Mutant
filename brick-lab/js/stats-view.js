@@ -2,8 +2,9 @@
 (function (global) {
   'use strict';
 
-  const BL = global.BL;
-  const $ = BL.$;
+  const BL = global.BL || null; // only present inside Brick Lab; the menu's parent screen uses text() and html() on their own
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const NAMES = {
     shapes: 'צורות ופינות', float: 'צף או שוקע', clock: 'שעון', graph: 'גרף', measure: 'מדידה', light: 'אור וצל', states: 'מוצק נוזל גז',
   };
@@ -60,7 +61,7 @@
 
   function html(days) {
     const s = summary(days);
-    const e = BL.esc;
+    const e = esc;
     const li = (a) => (a.length ? `<ul class="st-list">${a.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="muted">אין נתונים עדיין</p>');
     return `
       <div class="st-card"><h3>📋 משימות לפי נושא</h3><p>${s.total} משימות</p>${li(Object.keys(s.kinds).map((k) => `<b>${e(NAMES[k] || k)}</b>: ${s.kinds[k].n} משימות · ${Math.round((s.kinds[k].first / s.kinds[k].n) * 100)}% בניסיון ראשון`))}</div>
@@ -99,5 +100,5 @@
     $('gate-input').focus();
   }
 
-  global.BLStats = { init() { $('btn-parent').addEventListener('click', gate); }, text, summary };
+  global.BLStats = { init() { $('btn-parent').addEventListener('click', gate); }, text, html, summary };
 })(window);

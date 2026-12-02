@@ -285,6 +285,7 @@
       if (!enc.missed) {
         enc.missed = true;
         ws.wrong++;
+        ws.lastWrong = Date.now();
         ws.box = Math.max(0, ws.box - 1);
         enc.retry.push(q.w);
         // the other creature hits back
@@ -421,6 +422,7 @@
       if (!enc.missed) {
         enc.missed = true;
         ws.wrong++;
+        ws.lastWrong = Date.now();
         ws.box = Math.max(0, ws.box - 1);
         enc.retry.push(q.w);
         save();

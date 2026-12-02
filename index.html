@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
+  <button class="parent-btn" id="btn-parent" aria-label="מסך הורים">🔒</button>
   <main class="menu">
     <svg class="hero" viewBox="0 0 320 90" aria-hidden="true">
       <defs>
@@ -44,6 +45,9 @@
       <span class="go" aria-hidden="true">◀</span>
     </a>
   </main>
+  <div id="toast" class="toast" hidden></div>
+  <div id="modal" class="modal" hidden><div class="modal-card" id="modal-card"></div></div>
+  <script src="js/parent.js"></script>
   <script>
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

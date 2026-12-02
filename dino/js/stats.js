@@ -263,7 +263,7 @@
   };
 
   // Plain lines, used by the text export and as the base of the screen.
-  function lines(days) {
+  function lines(days, skipBrick) {
     const s = summary(days);
     const out = [];
     out.push(`סיכום ${days} ימים אחרונים`);
@@ -300,7 +300,7 @@
     });
     out.push(`בניית מילים: ${s.spell[0]} מילים נבנו, ${s.spell[1]} טעויות${s.spellLetters.length ? `; אותיות שטעתה בהן: ${s.spellLetters.map((x) => `${x.ch} (${x.n})`).join(', ')}` : ''}`);
     out.push(`שאלות הבנת הנקרא: ${s.quiz[0]} נכונות בניסיון ראשון, ${s.quiz[1]} טעויות`);
-    if (s.brick) {
+    if (s.brick && !skipBrick) {
       out.push('');
       out.push('מעבדת הלבנים:');
       Object.keys(s.brick.tasks).forEach((k) => out.push(`  ${BRICK_NAMES[k] || k}: ${s.brick.tasks[k][0]} משימות, ${pct(s.brick.tasks[k][1], s.brick.tasks[k][0])}% בניסיון ראשון`));
@@ -309,11 +309,11 @@
     return out;
   }
 
-  function text(days) {
-    return lines(days).join('\n');
+  function text(days, skipBrick) {
+    return lines(days, skipBrick).join('\n');
   }
 
-  function html(days) {
+  function html(days, skipBrick) {
     const esc = (v) => global.Puzzles.escapeHtml(v);
     const s = summary(days);
     const h = [];
@@ -350,7 +350,7 @@
       return `<b class="st-letter">${esc(l.ch)}</b> ${l.style === 'hand' ? 'כתב יד' : 'דפוס'} · ${l.fail} כשלונות${why ? ` · ${why}` : ''}${l.ok ? ` · ממוצע ${(l.tries / l.ok).toFixed(1)} ניסיונות עד הצלחה` : ''}`;
     }))}`);
     card('🔤 בניית מילים וקריאה מובנת', `<p>${s.spell[0]} מילים נבנו · ${s.spell[1]} טעויות${s.spellLetters.length ? ` · אותיות שטעתה בהן: ${s.spellLetters.map((x) => `<b class="st-letter">${esc(x.ch)}</b> (${x.n})`).join(' ')}` : ''}</p><p>שאלות הבנת הנקרא: ${s.quiz[0]} נכונות בניסיון ראשון · ${s.quiz[1]} טעויות</p>`);
-    if (s.brick) {
+    if (s.brick && !skipBrick) {
       card('🧱 מעבדת הלבנים', li(Object.keys(s.brick.tasks).map((k) => `<b>${esc(BRICK_NAMES[k] || k)}</b>: ${s.brick.tasks[k][0]} משימות · ${pct(s.brick.tasks[k][1], s.brick.tasks[k][0])}% בניסיון ראשון`)) + `<p class="muted">${s.brick.misses} תשובות שגויות בסך הכל</p>`);
     }
     return h.join('');

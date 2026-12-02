@@ -1,4 +1,4 @@
-const CACHE = 'wordlings-v11';
+const CACHE = 'wordlings-v12';
 const ASSETS = [
   './',
   './index.html',

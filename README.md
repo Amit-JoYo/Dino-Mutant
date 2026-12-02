@@ -26,6 +26,7 @@ No ads, no purchases, no accounts. Progress stays on the device (`localStorage`)
 
 Latest changes, newest first. The full history, with technical details, is in [CHANGELOG.md](CHANGELOG.md).
 
+- **2026-12-02: One parent screen for all three games.** On the menu page, 🔒 (with the multiplication gate) shows what she practised in Dino Mutant, Brick Lab and Wordlings over the last 7 or 30 days: mistakes, slow words, hard letters and English words, and a text summary to copy. Stays on the device.
 - **2026-12-02: Nicer graphics.** The games menu, Brick Lab (shiny moulded bricks, brick creatures with faces, a bubbling water tank, confetti) and the lab puzzle buttons (now in groups) have a fresh look.
 - **2026-12-02: A bigger lab, matching the 2nd-grade goals.** New puzzles in the DNA lab: adding and subtracting up to 100 (with regrouping), bigger or smaller (< > =), even and odd, the number line, skip counting, two-step word problems, and Hebrew grammar (plural, feminine, past/present/future), look-alike words (פַּח/פַּךְ), words without nikud and putting sentences in order. Difficulty follows her: harder after 5 right answers in a row, easier after 2 misses. Multiplication, division and numbers to 1,000 are there too, but hidden until a parent switches them on in parent mode.
 - **2026-12-02: Daily mission 🎯.** Three puzzles a day (picked from what she finds hardest), with a small DNA bonus.
@@ -78,7 +79,7 @@ The root is a small games menu; each game is a separate app in its own folder wi
 
 | Path | Purpose |
 |---|---|
-| `index.html`, `css/menu.css`, `sw.js`, `manifest.json` | The games menu (links to `dino/`, `wordlings/`, later `brick-lab/`) |
+| `index.html`, `css/menu.css`, `js/parent.js`, `sw.js`, `manifest.json` | The games menu and the parent screen for all three games |
 | `wordlings/` | Wordlings, the English game |
 | `brick-lab/` | Brick Lab (prototype): `js/orders.js` (shape and float/sink orders), `js/sandbox.js` (stud board), `js/creatures.js`, `js/app.js` (progress, rewards, stats log), `js/main.js` (screens) |
 | `dino/` | Dino Mutant; every file in the table below is inside this folder |

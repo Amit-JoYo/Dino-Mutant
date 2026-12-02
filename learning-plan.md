@@ -7,7 +7,7 @@ Status (2026-12-02): **everything in sections 2 to 5 is built** except the items
 - **Play-test with her** (cannot be done by the code). Watch for: do the new puzzles feel right at level 0 (does `add100` without regrouping feel too easy?), is the lab chip list too long, does she like the daily mission, can she use the peg board and the sandbox without help, are the Brick Lab read-aloud voices clear. Then use the parent statistics to see what she misses and adjust levels (`Adapt` thresholds in `js/puzzles-math.js`).
 - **Name check:** a web search found a registered US trademark **BRICKLAB** (Brick24 GmbH, toy building blocks, class 28). Our app is free and non-commercial and its visible name is Hebrew (מַעְבַּדַּת הַלְּבֵנִים), but avoid promoting the English name "Brick Lab". If the app is ever published beyond the family, pick a different English name (the folder `brick-lab/` could be renamed) and do a proper trademark search.
 - Hebrew words: the nikud in the new puzzle data should be read once by a Hebrew speaker (`js/puzzles-he.js`, `js/puzzles-math.js`, the `questions` in `stories.json`).
-- Ideas not built: reading and writing tasks in the daily mission, Brick Lab creatures shown inside Dino Mutant, a combined parent screen at the menu level.
+- Ideas not built: reading and writing tasks in the daily mission, Brick Lab creatures shown inside Dino Mutant. (Done: the combined parent screen on the menu, for all three games.)
 
 ## Decisions so far
 

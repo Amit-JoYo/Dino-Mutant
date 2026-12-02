@@ -1,4 +1,4 @@
-const CACHE = 'dino-app-v45';
+const CACHE = 'dino-app-v46';
 const ASSETS = [
   './',
   './index.html',

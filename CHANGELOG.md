@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-02: One parent screen for all three games
+
+### Added
+- **🔒 on the games menu** opens a parent screen (multiplication gate) with a summary for 7 or 30 days: an overview of the three games, then sections for Dino Mutant (the same statistics as in its parent mode, without the Brick Lab part), Brick Lab and Wordlings, plus "copy as text" for all three. The section code is not copied: the menu loads `dino/js/stats.js` (with the puzzle files it needs) and `brick-lab/js/stats-view.js` only when the screen opens (network first, an offline copy in the menu cache `menu-v4`).
+- **Wordlings** now remembers when a word was last missed (`lastWrong`, cache `wordlings-v12`); the screen lists the hardest words, accuracy, known words and creatures caught from the progress Wordlings already kept.
+- `Stats.html(days, true)` and `Stats.text(days, true)` skip the Brick Lab part; `BLStats.html()` works outside Brick Lab.
+- Story management and practice words stay in Dino Mutant's own parent mode.
+
 ## 2026-12-02: Nicer graphics
 
 ### Changed
