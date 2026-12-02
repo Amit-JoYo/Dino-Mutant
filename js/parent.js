@@ -37,7 +37,7 @@
     const known = w && w.words ? Object.keys(w.words).filter((k) => w.words[k].box >= 3).length : 0;
     return {
       dino: d ? { dinos: (d.dinos || []).length, stories, solved: d.solved || 0 } : null,
-      brick: b ? { orders: b.orders || 0, pets: Math.min(6, Math.floor((b.orders || 0) / 3)) } : null,
+      brick: b ? { orders: b.orders || 0, pets: Math.min(6, 1 + Math.floor((b.orders || 0) / 3)), delivered: b.factory ? b.factory.delivered || 0 : 0 } : null,
       words: w ? { mons: Object.keys(w.mons || {}).length, known } : null,
     };
   }
@@ -92,7 +92,7 @@
     const row = (ico, title, text) => `<li><b>${ico} ${title}</b> · ${text}</li>`;
     return `<div class="st-card"><h3>🏠 מבט על</h3><ul class="st-list">
       ${o.dino ? row('🦖', 'דינו-מוטנט', `${o.dino.dinos} דינוזאורים · ${o.dino.stories} סיפורים הושלמו · ${o.dino.solved} חידות נפתרו`) : row('🦖', 'דינו-מוטנט', 'עדיין לא שיחקו')}
-      ${o.brick ? row('🧱', 'מעבדת הלבנים', `${o.brick.orders} הזמנות · ${o.brick.pets}/6 יצורים`) : row('🧱', 'מעבדת הלבנים', 'עדיין לא שיחקו')}
+      ${o.brick ? row('🧱', 'מעבדת הלבנים', `${o.brick.orders} הזמנות · ${o.brick.pets}/6 יצורים · ${o.brick.delivered} מוצרים נמסרו מהמפעל`) : row('🧱', 'מעבדת הלבנים', 'עדיין לא שיחקו')}
       ${o.words ? row('🔮', 'Wordlings', `${o.words.mons}/${TOTAL_WORDLINGS} יצורים · ${o.words.known} מילים מוכרות`) : row('🔮', 'Wordlings', 'עדיין לא שיחקו')}
     </ul></div>`;
   }

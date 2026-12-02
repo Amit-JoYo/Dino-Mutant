@@ -1,7 +1,7 @@
 // Menu worker. It serves the menu's own files; every game has its own worker (dino/, wordlings/, brick-lab/).
 // The parent screen also loads a few summary scripts from the games' folders: those are fetched network-first
 // and kept here as an offline copy, so they never go stale.
-const CACHE = 'menu-v4';
+const CACHE = 'menu-v5';
 const ASSETS = [
   './',
   './index.html',

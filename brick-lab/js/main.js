@@ -13,7 +13,7 @@
       : `עוֹד ${next === 1 ? 'הַזְמָנָה אַחַת' : `${next} הַזְמָנוֹת`} לַיְּצוּר הַבָּא.`;
     $('pet-grid').innerHTML = global.Creatures.SPECS.map((s, i) => {
       const got = i < u.pets;
-      return `<div class="pet${got ? '' : ' locked'}">${global.Creatures.svg(i, 110, !got)}<b>${got ? s.name : '???'}</b></div>`;
+      return `<div class="pet${got ? '' : ' locked'}">${global.Creatures.svg(i, 110, !got)}<b>${got ? s.name : '???'}</b>${got ? `<small>${global.Creatures.ROLE_NAMES[s.role]}</small>` : ''}</div>`;
     }).join('');
   }
 
@@ -25,6 +25,7 @@
       document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
       if (name === 'orders') global.Orders.renderList();
       if (name === 'sandbox') global.Sandbox.enter();
+      if (name === 'factory') global.Factory.enter();
       if (name === 'pets') renderPets();
     },
   };
@@ -36,6 +37,7 @@
       if (e.target.closest('[data-close]') || e.target.id === 'modal') BL.closeModal();
     });
     global.Orders.init();
+    global.Factory.init();
     global.BLStats.init();
     global.Sandbox.init();
     BL.refreshHud();

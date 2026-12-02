@@ -4,12 +4,12 @@
 
   const U = 20; // one unit in px
   const SPECS = [
-    { name: 'קוּבִּי', parts: [[2, 3, 6, 6, '#2f7de1']], eyes: [[4, 5], [6, 5]], extra: [[3, 9, 1, 1, '#1d4f98'], [6, 9, 1, 1, '#1d4f98']] },
-    { name: 'בְּלוֹקִי', parts: [[2, 5, 6, 4, '#e4572e'], [3, 2, 4, 3, '#ffd23f']], eyes: [[4, 3], [6, 3]], extra: [[1, 6, 1, 2, '#e4572e'], [8, 6, 1, 2, '#e4572e']] },
-    { name: 'גּוּשׁוֹן', parts: [[1, 4, 8, 5, '#3fa564'], [2, 2, 2, 2, '#3fa564'], [6, 2, 2, 2, '#3fa564']], eyes: [[3, 6], [7, 6]], extra: [] },
-    { name: 'צִפְצוּף', nomouth: true, parts: [[3, 5, 4, 4, '#ffd23f'], [4, 2, 2, 3, '#ff9a3d']], eyes: [[4, 3], [5, 3]], extra: [[2, 6, 1, 2, '#ff9a3d'], [7, 6, 1, 2, '#ff9a3d'], [5, 3, 2, 1, '#e4572e']] },
-    { name: 'פִּיקְסֵל', parts: [[2, 2, 6, 3, '#8f5be8'], [1, 5, 8, 4, '#8f5be8']], eyes: [[3, 4], [6, 4]], extra: [[4, 6, 2, 1, '#ff7ab0'], [0, 3, 1, 3, '#b99af0'], [9, 3, 1, 3, '#b99af0']] },
-    { name: 'בּוֹנִי', parts: [[2, 4, 6, 5, '#ff7ab0'], [3, 1, 4, 3, '#f3f3f3']], eyes: [[4, 2], [6, 2]], extra: [[2, 0, 1, 1, '#ff7ab0'], [7, 0, 1, 1, '#ff7ab0'], [4, 6, 2, 2, '#f3f3f3']] },
+    { name: 'קוּבִּי', role: 'press', parts: [[2, 3, 6, 6, '#2f7de1']], eyes: [[4, 5], [6, 5]], extra: [[3, 9, 1, 1, '#1d4f98'], [6, 9, 1, 1, '#1d4f98']] },
+    { name: 'בְּלוֹקִי', role: 'build', parts: [[2, 5, 6, 4, '#e4572e'], [3, 2, 4, 3, '#ffd23f']], eyes: [[4, 3], [6, 3]], extra: [[1, 6, 1, 2, '#e4572e'], [8, 6, 1, 2, '#e4572e']] },
+    { name: 'גּוּשׁוֹן', role: 'press', parts: [[1, 4, 8, 5, '#3fa564'], [2, 2, 2, 2, '#3fa564'], [6, 2, 2, 2, '#3fa564']], eyes: [[3, 6], [7, 6]], extra: [] },
+    { name: 'צִפְצוּף', role: 'build', nomouth: true, parts: [[3, 5, 4, 4, '#ffd23f'], [4, 2, 2, 3, '#ff9a3d']], eyes: [[4, 3], [5, 3]], extra: [[2, 6, 1, 2, '#ff9a3d'], [7, 6, 1, 2, '#ff9a3d'], [5, 3, 2, 1, '#e4572e']] },
+    { name: 'פִּיקְסֵל', role: 'press', parts: [[2, 2, 6, 3, '#8f5be8'], [1, 5, 8, 4, '#8f5be8']], eyes: [[3, 4], [6, 4]], extra: [[4, 6, 2, 1, '#ff7ab0'], [0, 3, 1, 3, '#b99af0'], [9, 3, 1, 3, '#b99af0']] },
+    { name: 'בּוֹנִי', role: 'build', parts: [[2, 4, 6, 5, '#ff7ab0'], [3, 1, 4, 3, '#f3f3f3']], eyes: [[4, 2], [6, 2]], extra: [[2, 0, 1, 1, '#ff7ab0'], [7, 0, 1, 1, '#ff7ab0'], [4, 6, 2, 2, '#f3f3f3']] },
   ];
 
   /* Shared gradients: a light top edge and a dark bottom edge give every brick a moulded look. */
@@ -51,5 +51,5 @@
     return `<svg viewBox="-4 -10 208 214" width="${size}" height="${size}" aria-label="${locked ? 'יְצוּר נֶעְלָם' : s.name}">${DEFS}${shadow}${body}${eyes}${mouth}</svg>`;
   }
 
-  global.Creatures = { SPECS, svg, count: SPECS.length };
+  global.Creatures = { SPECS, svg, count: SPECS.length, ROLE_NAMES: { press: 'מוּמְחֶה מַכְבֵּשׁ', build: 'מוּמְחֶה הַרְכָּבָה' } };
 })(window);

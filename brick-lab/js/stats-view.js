@@ -6,9 +6,10 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const NAMES = {
-    shapes: 'צורות ופינות', float: 'צף או שוקע', clock: 'שעון', graph: 'גרף', measure: 'מדידה', light: 'אור וצל', states: 'מוצק נוזל גז',
+    shapes: 'צורות ופינות', float: 'צף או שוקע', clock: 'שעון', graph: 'גרף', measure: 'מדידה', light: 'אור וצל', states: 'מוצק נוזל גז', factory: 'מפעל',
   };
   const TASK_NAMES = {
+    'factory-press': 'מפעל: מכבש (חיבור)', 'factory-build': 'מפעל: הרכבה (חיסור)', 'factory-deliver': 'מפעל: מסירה ללקוח',
     count: 'ספירת צלעות ופינות', build: 'בניית צורה', float: 'ניחוש צף או שוקע', 'clock-read': 'קריאת שעון', 'clock-pick': 'בחירת שעון',
     'graph-most': 'גרף: הכי הרבה', 'graph-count': 'גרף: כמה', 'graph-diff': 'גרף: כמה יותר', measure: 'מדידה', 'measure-diff': 'מדידה: כמה יותר',
     'light-near': 'צל: מקרבים', 'light-far': 'צל: מרחיקים', 'light-opaque': 'צל: חומר אטום', 'states-sort': 'מיון חומרים', 'states-change': 'שינוי חומר',

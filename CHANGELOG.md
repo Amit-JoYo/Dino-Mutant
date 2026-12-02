@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-02: Brick Lab factory
+
+### Added
+- **🏭 Factory tab** (`js/factory.js`, `brick-lab-v6`): her brick creatures now have a job. She puts a creature at a machine (tap the empty slot, pick a worker), then taps ▶️ to make it work. A **press** (🧱) makes bricks: the machine "produces" a few rounds and the right sum is how many bricks she gets (+2 if the worker is a press specialist, +2 per upgrade). An **assembler** (🛠️) turns bricks into products: she picks a product and works out how many bricks will be left (subtraction from her real stock). Customers order products and pay in 🔩 studs; the shop sells another press or assembler (up to 4 machines) and upgrades (a press gives more bricks, an assembler saves a brick). New products (bridge, rocket, castle) open as she delivers. Questions grow with how much she has made (2 numbers, 3 numbers, then two-digit sums).
+- Each creature has a role (press or assembler specialist); the first creature is there from the start, so the factory has a worker on day one (`BL.unlocks().pets` is now `1 + floor(orders / 3)`).
+- No timers: a machine only works when she taps it and answers. Right and wrong answers are logged like the other orders and appear in the parent screens ("מפעל").
+- Menu `menu-v5`, Dino Mutant `dino-app-v47` (parent summary shows delivered products).
+
 ## 2026-12-02: One parent screen for all three games
 
 ### Added

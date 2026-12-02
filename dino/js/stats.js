@@ -234,7 +234,7 @@
     return { tasks, misses: misses.length };
   }
 
-  const BRICK_NAMES = { shapes: 'צורות ופינות', float: 'צף או שוקע', clock: 'שעון', graph: 'גרף', measure: 'מדידה', light: 'אור וצל', states: 'מוצק נוזל גז' };
+  const BRICK_NAMES = { shapes: 'צורות ופינות', float: 'צף או שוקע', clock: 'שעון', graph: 'גרף', measure: 'מדידה', light: 'אור וצל', states: 'מוצק נוזל גז', factory: 'מפעל' };
 
   /* Kinds she needs most practice on: solved 3+ times in the period and under 80% right at the first try. */
   function weakKinds(days) {

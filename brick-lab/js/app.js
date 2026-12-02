@@ -42,7 +42,7 @@
   const unlocksFor = (n) => ({
     colors: Math.min(COLORS.length, 3 + n),
     pieces: Math.min(PIECES.length, 2 + Math.floor(n / 2)),
-    pets: Math.min(MAX_PETS, Math.floor(n / PETS_EVERY)),
+    pets: Math.min(MAX_PETS, 1 + Math.floor(n / PETS_EVERY)), // the first creature is there from the start so the factory has a worker
   });
 
   const BL = {
