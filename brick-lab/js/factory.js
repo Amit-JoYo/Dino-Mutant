@@ -236,6 +236,7 @@
     const o = f.order;
     const prodChips = unlocked().filter((p) => f.products[p.id]).map((p) => `<span class="chip">${p.e} ${f.products[p.id]}</span>`).join('');
     $('fx-box').innerHTML = `
+      <div class="card car-bay" id="car-bay"></div>
       ${sceneSvg()}
       <div class="fx-top"><span class="chip">🔩 ${f.studs}</span><span class="chip">🧱 ${f.bricks}</span>${prodChips}</div>
       <div class="fx-stations">${f.stations.map((st, i) => {
@@ -254,6 +255,7 @@
       </div>
       <div class="row"><button class="btn alt" data-act="shop">🛒 חֲנוּת</button></div>
       <p class="muted">מַכְבֵּשׁ עוֹשֶׂה לְבֵנִים, מְרַכֵּב עוֹשֶׂה מוּצָרִים, וְלָקוֹחוֹת מְשַׁלְּמִים בִּבְרָגִים. כָּל עֲבוֹדָה הִיא שְׁאֵלָה קְטַנָּה.</p>`;
+    global.Car.render();
   }
 
   function init() {

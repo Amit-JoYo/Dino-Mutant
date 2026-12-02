@@ -38,6 +38,7 @@
     });
     global.Orders.init();
     global.Factory.init();
+    global.Car.init();
     global.BLStats.init();
     global.Sandbox.init();
     BL.refreshHud();

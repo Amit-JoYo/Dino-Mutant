@@ -213,3 +213,25 @@ body {
 .fx-buy { display: block; width: 100%; margin: 8px 0; }
 .pet small { display: block; color: var(--muted); font-size: .8rem; }
 @media (prefers-reduced-motion: reduce) { .water, .bub, .conf, .fx-scene .belt, .fx-scene .smoke, .fx-slot.on .fx-av { animation: none; } }
+.car-bay h3 { margin: 0 0 4px; }
+.car-svg { display: block; width: 100%; max-width: 340px; margin: 0 auto; }
+.car-svg .ghost * { fill: none !important; stroke: #b9a58e; stroke-dasharray: 5 4; stroke-width: 2; opacity: .8; }
+.car-svg .part-new { animation: dropin .7s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes dropin { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+.car-steps { display: flex; gap: 6px; justify-content: center; margin: 6px 0 10px; }
+.car-steps span { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #f0e6da; filter: grayscale(1); opacity: .5; font-size: 1.1rem; }
+.car-steps span.ready { filter: none; opacity: 1; background: #fff3c4; box-shadow: 0 0 0 2px #ffd23f; }
+.car-steps span.on { filter: none; opacity: 1; background: #d8f3e1; }
+.btn.go { background: linear-gradient(180deg, #4fc27a, #2e9a58); box-shadow: 0 4px 0 #1f6e3d; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.03); } }
+.garage { margin-top: 10px; border-top: 2px dashed #efd2b4; padding-top: 6px; }
+.garage div { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.car-mini { width: 74px; }
+.road-svg { display: block; width: 100%; border-radius: 14px; margin: 6px 0; overflow: hidden; }
+.road-svg .dashes { animation: roll .5s linear infinite; }
+@keyframes roll { to { transform: translateX(-40px); } }
+.road-svg .drive { animation: go 4s ease-in-out forwards; }
+@keyframes go { from { transform: translateX(-310px); } to { transform: translateX(330px); } }
+.road-svg .wheel { animation: spin .35s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn.go, .road-svg .dashes, .road-svg .wheel, .car-svg .part-new { animation: none; } }
