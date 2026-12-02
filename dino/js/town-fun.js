@@ -123,6 +123,7 @@
     mode = {
       pz: global.Puzzles.mount($('tf-pz'), {
         kind: 'mix',
+        source: 'school',
         onSolved: (p, wrong) => {
           const gain = wrong === 0 ? 5 : 3;
           A.state.solved++;

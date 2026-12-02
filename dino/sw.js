@@ -1,4 +1,4 @@
-const CACHE = 'dino-mutant-v40';
+const CACHE = 'dino-app-v44';
 const ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,11 @@ const ASSETS = [
   './js/share.js',
   './js/manipulatives.js',
   './js/puzzles.js',
+  './js/puzzles-math.js',
+  './js/puzzles-he.js',
+  './js/stats.js',
+  './js/mission.js',
+  './js/spelling.js',
   './js/reading.js',
   './js/write-strokes.js',
   './js/writing.js',
@@ -41,7 +46,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('dino-app-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

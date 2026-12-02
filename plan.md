@@ -1,5 +1,7 @@
 Master Specification: Dino Mutant - 2nd Grade Hebrew & Math Puzzles + Karaoke Reading Storybook (PWA / Offline)
 
+Note: since 2026-12-02 the app lives in the `dino/` folder (the site root is a games menu). Paths below (`js/...`, `admin.html`, `sw.js`) are relative to `dino/`.
+
 Project Overview
 
 Build an offline-first Progressive Web App (PWA) for Android and desktop browsers titled "דִּינוֹ-מוּטַנְט: מַעְבָּדַת הַדנ״א וְסִפְُر הַקְּרִיאָה".

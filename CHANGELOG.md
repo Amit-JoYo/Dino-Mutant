@@ -1,5 +1,56 @@
 # Changelog
 
+## 2026-12-02: Maths, Hebrew, mission, spelling, story questions, more Brick Lab
+
+### Added (Dino Mutant, `dino-app-v44`)
+- **New lab kinds** (`js/puzzles-math.js`, `js/puzzles-he.js`, registered with `Puzzles.register`): add and subtract within 100 (level 0 no regrouping, 1 one-digit regrouping, 2 two-digit regrouping), compare (< = >), even/odd, number line, skip counting, two-step word problems; Hebrew grammar (plural, feminine, tense), look-alike words, words without nikud, sentence order. Locked kinds (×/÷, hundreds) appear only when a parent ticks "חומר למחצית השנייה" in parent mode (`state.unlock.h2`).
+- **Adaptive difficulty** (`Adapt`, saved in `state.skill`): 5 first-try answers in a row go up a level, 2 misses in a row go down. Each kind has its own level.
+- **Daily mission** (`js/mission.js`): 3 puzzles a day, 2 from the kinds with under 80% first-try (from the statistics, last 14 days, at least 3 solved) and the rest random; +15 DNA when done.
+- **Story questions:** optional `questions` in `stories.json` (first option is right; shuffled in the app), asked after the last paragraph; added to 6 stories. Logged for the parent view.
+- **Spelling** (`js/spelling.js`, 🔤 in the ✍️ tab): hear a word, tap the letters in order from tiles with 2 extra letters; wrong taps are logged by letter.
+- **Statistics:** new sections for spelling, story questions and a Brick Lab section (read from `brickLab.stats.v1`).
+
+### Added (Brick Lab, `brick-lab-v3`)
+- Orders **🔦 אוֹר וְצֵל** (near and far shadows, opaque or transparent) and **🧊 מוּצָק, נוֹזֵל אוֹ גַּז?** (sort materials, ice, water, steam).
+- **Parent screen** (🔒 in the header, multiplication gate): tasks per topic, first-try rate, repeated mistakes, copy as text.
+- Fixed: the statistics log used `t` both for the time and the task type; the time is now `ts`.
+
+## 2026-12-02: Brick Lab (first prototype)
+
+### Added
+- **Brick Lab (מַעְבַּדַּת הַלְּבֵנִים)**, a third app in `brick-lab/` with its own service worker (`brick-lab-v1`) and manifest, and a card on the games menu (`menu-v2`). Geometry and science for a 2nd grader, with our own generic brick art (no LEGO name or artwork).
+  - **📋 Orders**, each a round of 3 tasks: **צוּרוֹת וּפִנּוֹת** (count the sides or corners of a shape, tapping the corners to count; build a triangle, quadrilateral, rectangle or pentagon on a 5×5 peg board, which is checked for the right number of corners, straight lines through a corner, crossing lines and right angles for a rectangle), **צָף אוֹ שׁוֹקֵעַ?** (predict, watch the object fall in the water, hear why), **מָה הַשָּׁעָה?** (read an analog clock at full and half hours; pick the clock that shows a time), **גְּרָף לְבֵנִים** (bar graph: which is most, how many, how many more) and **מוֹדְדִים בְּסֶנְטִימֶטְרִים** (read a brick's length on a ruler; how many cm longer). Wrong answers are logged for the later parent view.
+  - **🧱 Sandbox**: an 8×10 stud board; bricks fall until they rest on the floor or another brick; remove, rotate, undo, clear. Finished orders unlock more colours (+1 per order) and brick sizes (+1 per 2 orders).
+  - **🐾 Creatures**: 6 brick creatures, one per 3 finished orders.
+  - Progress in `localStorage` key `brickLab.v1`; statistics events (task results, wrong answers) go to `brickLab.stats.v1`. A parent view for them is not built yet.
+- The games menu and its PNG icons now use the brick icon.
+
+## 2026-12-02: Learning statistics (parent mode)
+
+### Added
+- **Statistics, kept on the device and shown only in parent mode** (📊 in the parent menu, behind the multiplication gate; 7 or 30 days). New file `js/stats.js`, its own `localStorage` key `dinoMutant.stats.v1`, capped at 3,000 events plus per-day totals that outlive trimmed events. Never part of class sharing or any upload.
+  - **Puzzles** (lab, trail, town school and builder questions all go through `Puzzles.mount`): every wrong answer (question, what she chose, the right answer) and every solved question (wrong tries, hint used, seconds). The parent screen lists the questions she misses most, with her usual wrong answer and when, and accuracy and first-try rate per skill.
+  - **Reading** (`js/reading.js`): per paragraph the time spent (each word counted up to 30 s, longer is treated as a break), how many words were read by voice, words that took long (4 s and 2.5 times her median), words she asked to hear (🔊), and whether it was a re-read. Words per minute are shown separately for voice and for tapping, because the tap wait limits tapping speed on purpose.
+  - **Writing** (`js/writing.js`): each ✔ check that failed (letter, style, step, reason, and which letter it looked like), and each success with time and number of tries.
+  - **Playing time** per day and per tab, counted only while the page is visible and touched within the last minute.
+- "Copy as text" makes a plain summary to send to a teacher; "Clear statistics" empties it. "Reset progress" clears the statistics too.
+- Service worker cache `dino-app-v43`.
+
+## 2026-12-02: Games menu at the site root
+
+### Changed
+- **The site root is now a games menu** (`index.html`) with three cards: Dino Mutant, Wordlings and Brick Lab (marked "soon"). One link to share instead of three.
+- **Dino Mutant moved to `dino/`** (all its files, with `admin.html` and `diag.html`). Her saved progress is unchanged: it lives in the same origin's `localStorage`. An installed copy gets the menu on its second launch after the update (the first launch still shows the cached old app), and `/dino/` opens the game with the same save. Tested by loading the old build, then the new one, in a real browser.
+- A 🏠 button in Dino Mutant and Wordlings goes back to the menu.
+- **Each service worker now only deletes its own old caches** (`dino-app-`, `wordlings-`, `menu-` prefixes). Before, any worker deleted every other cache, which could wipe another game's offline copy. The old `dino-mutant-*` cache is removed by the menu worker. Caches: `dino-app-v42`, `wordlings-v11`, `menu-v1`.
+- Old links to `/admin.html` and `/diag.html` are now `/dino/admin.html` and `/dino/diag.html`.
+
+## 2026-12-02: Story reading levels
+
+### Added
+- **Stories with levels.** A story in `stories.json` can use `"levels": [[...], [...], [...]]` (easiest first). Opening it asks for a level (🌱 קַל, 🌿 בֵּינוֹנִי, 🌳 מְאַתְגֵּר) and suggests the next one up after each level she finishes (`lvBest` in her progress). The prize is still earned once per story; later levels count as re-reads.
+- New story **מַעֲשֶׂה בְּסְבִיבוֹן שֶׁאִבֵּד אוֹת** in three levels (5, 5 and 7 paragraphs), which gives a Dino Workshop build.
+
 ## 2026-11-22: Wordlings, an English game for a first reader
 
 ### Added

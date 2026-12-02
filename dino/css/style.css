@@ -41,6 +41,7 @@ h3 { margin: 18px 0 6px; font-size: 1.05rem; }
 .dna-chip.pop { animation: pop .45s; }
 @keyframes pop { 40% { transform: scale(1.25); } }
 .icon-btn { background: rgba(255,255,255,.2); border: 0; color: #fff; font-size: 1.3rem; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
+a.icon-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .reader-head .icon-btn { background: var(--green); }
 
 main { max-width: 720px; margin: 0 auto; padding: 12px; }
@@ -667,3 +668,29 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 @media (min-width: 700px) {
   .reading-card { font-size: 2.6rem; }
 }
+
+/* Parent statistics */
+.mission { text-align: center; font-weight: 700; color: var(--green-d); background: #e1f6e8; border-radius: 14px; padding: 10px; margin-bottom: 10px; }
+.mission-btn { margin-bottom: 10px; background: #ff9a3d; box-shadow: 0 4px 0 #c06a12; }
+.nl-svg { display: block; width: 100%; max-width: 340px; margin: 4px auto; }
+.spell-slots { display: flex; gap: 8px; justify-content: center; margin: 12px 0; }
+.spell-slots .slot { width: 48px; height: 58px; border-bottom: 4px solid #8fb89b; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; }
+.spell-slots .slot.on { color: var(--green-d); border-color: var(--green); }
+.spell-tiles { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0; }
+.tile { font: inherit; font-size: 2rem; font-weight: 700; width: 58px; height: 62px; border-radius: 14px; border: 0; background: #ffe066; color: #3a2d00; box-shadow: 0 4px 0 #c9a800; cursor: pointer; }
+.tile:disabled { opacity: .25; box-shadow: none; }
+.tile.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.quiz-opt { display: block; width: 100%; margin: 8px 0; text-align: right; }
+.st-range { display: flex; gap: 8px; margin: 6px 0 10px; }
+.st-card { background: #f3f8f4; border-radius: 14px; padding: 10px 14px; margin: 10px 0; }
+.st-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.st-card p { margin: 4px 0; }
+.st-list { margin: 4px 0; padding: 0 18px 0 0; }
+.st-list li { margin: 4px 0; line-height: 1.5; }
+.st-bar { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.st-bar span { width: 64px; flex: none; }
+.st-bar i { display: block; height: 10px; border-radius: 99px; background: var(--green); }
+.st-bar small { color: var(--muted); }
+.st-letter { font-size: 1.4rem; }
+.st-q { direction: ltr; text-align: right; font-weight: 700; }

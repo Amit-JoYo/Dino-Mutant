@@ -276,10 +276,28 @@
 
   const GENERATORS = { bridge, tens, missing, story, words, build };
 
+  /* Other files add kinds with Puzzles.register (math2 in puzzles-math.js, Hebrew in puzzles-he.js).
+     A kind marked locked only shows up when a parent has switched on the second-half-of-the-year material. */
+  const MIX = [{ id: 'bridge' }, { id: 'bridge' }, { id: 'tens' }, { id: 'tens' }, { id: 'missing' }, { id: 'story' }, { id: 'words' }];
+  const LOCKED = {};
+
+  function register(id, label, fn, o) {
+    const opt = o || {};
+    GENERATORS[id] = fn;
+    KINDS.push({ id, label, locked: !!opt.locked });
+    LOCKED[id] = !!opt.locked;
+    for (let i = 0; i < (opt.weight || 1); i++) MIX.push({ id });
+  }
+
+  const isUnlocked = () => !!(global.App && global.App.state && global.App.state.unlock && global.App.state.unlock.h2);
+  const visibleKinds = () => KINDS.filter((k) => !k.locked || isUnlocked());
+
   function generate(kind, ctx) {
+    const c = ctx || {};
     let k = kind;
-    if (!k || k === 'mix') k = pick(['bridge', 'bridge', 'tens', 'tens', 'missing', 'story', 'words']);
-    return GENERATORS[k](ctx || {});
+    if (!k || k === 'mix') k = pick(MIX.filter((m) => !LOCKED[m.id] || c.unlocked)).id;
+    if (c.lv === undefined) c.lv = global.Adapt ? global.Adapt.level(k) : 0;
+    return GENERATORS[k](c);
   }
 
   /* Numbers worth offering as "place in the nests" shortcuts. */
@@ -293,12 +311,35 @@
   /* ---------- UI widget ---------- */
   let boardOpen = false; // stays open from one puzzle to the next
   function mount(container, opts) {
-    const o = Object.assign({ kind: 'mix', onSolved: null, onWrong: null }, opts);
+    const o = Object.assign({ kind: 'mix', source: 'lab', onSolved: null, onWrong: null }, opts);
     let current = null;
     let wrong = 0;
     let solved = false;
     let board = null;
+    let shownAt = 0;
+    let hinted = false;
     const app = () => global.App;
+
+    // What the parent sees for this question: the sum itself, or the word that was asked.
+    function questionOf(p) {
+      if (p.kind === 'words') return `${stripNikud(p.speak)} ${p.equation ? '(ספירת אותיות)' : '(שמיעה)'}`;
+      if (p.sq) return p.sq;
+      const raw = p.equation ? p.equation.replace(/<[^>]*>/g, ' ') : p.prompt;
+      return stripNikud(raw).replace(/\s+/g, ' ').trim().slice(0, 120);
+    }
+
+    function logAttempt(ok, choice) {
+      if (!global.Stats) return;
+      const e = { kind: current.kind, src: o.source, q: questionOf(current), a: stripNikud(String(current.answer)), ok };
+      if (ok) {
+        e.wrong = wrong;
+        e.hint = hinted;
+        e.ms = Math.min(120000, Date.now() - shownAt);
+      } else {
+        e.g = stripNikud(String(choice.text));
+      }
+      global.Stats.log('puzzle', e);
+    }
 
     function openBoard() {
       const host = container.querySelector('.pz-board');
@@ -321,9 +362,12 @@
       current = generate(o.kind, {
         words: app() ? app().getWords() : [],
         canSpeak: 'speechSynthesis' in global,
+        unlocked: isUnlocked(),
       });
       wrong = 0;
       solved = false;
+      hinted = false;
+      shownAt = Date.now();
       if (board) board.destroy();
       board = null;
       const p = current;
@@ -348,6 +392,7 @@
     }
 
     function showHint() {
+      hinted = true;
       const h = container.querySelector('.pz-hint');
       h.textContent = current.hint;
       h.hidden = false;
@@ -368,6 +413,8 @@
         container.querySelectorAll('.choice').forEach((b) => (b.disabled = true));
         fb.textContent = pick(['כׇּל הַכָּבוֹד! 🌟', 'מְצֻיָּן! 🎉', 'יָפֶה מְאֹד! 🦖', 'נָכוֹן! ✨']);
         fb.className = 'pz-feedback good';
+        logAttempt(true);
+        if (global.Adapt) global.Adapt.record(current.kind, wrong === 0);
         if (o.onSolved) o.onSolved(current, wrong);
       } else {
         wrong++;
@@ -375,6 +422,7 @@
         btn.disabled = true;
         fb.textContent = 'כִּמְעַט! נַסִּי שׁוּב 💪';
         fb.className = 'pz-feedback bad';
+        logAttempt(false, choice);
         if (wrong >= 2) showHint();
         if (o.onWrong) o.onWrong(current, wrong);
       }
@@ -384,5 +432,8 @@
     return { next: render, isSolved: () => solved, destroy: () => { if (board) board.destroy(); container.onclick = null; container.innerHTML = ''; } };
   }
 
-  global.Puzzles = { KINDS, generate, mount, stripNikud, escapeHtml, numberChoices, DEFAULT_WORDS };
+  global.Puzzles = {
+    KINDS, generate, mount, stripNikud, escapeHtml, numberChoices, DEFAULT_WORDS, register, visibleKinds,
+    util: { rnd, pick, shuffle, eq, blank },
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -26,10 +26,12 @@
   ];
 
   let story = null;
+  let level = 0;
   let paragraphs = [];
   let parIdx = 0;
   let wordIdx = 0;
   let words = [];
+  let track = null; // reading measurements for the current paragraph (shown to parents only)
   const $ = (id) => document.getElementById(id);
 
   function parse(text) {
@@ -137,6 +139,7 @@
       while (wordIdx < words.length - 1 && !norm(words[wordIdx])) wordIdx++;
       if (!matches(words[wordIdx], spoken[k])) continue;
       consumed[i] = k + 1;
+      if (track) track.voice++;
       if (wordIdx === words.length - 1) {
         updateWords();
         return finishParagraph();
@@ -151,6 +154,17 @@
     const st = global.App.state;
     if (!st.progress[id]) st.progress[id] = { par: 0, rewarded: 0, done: false };
     return st.progress[id];
+  }
+
+  const levelsOf = (s) => (Array.isArray(s.levels) && s.levels.length ? s.levels : [s.text]);
+
+  // Easy / medium / hard icons and names; a two-level story uses easy and hard.
+  const LEVEL_LOOK = [['🌱', 'קַל'], ['🌿', 'בֵּינוֹנִי'], ['🌳', 'מְאַתְגֵּר']];
+  const levelLook = (i, n) => LEVEL_LOOK[n === 2 ? i * 2 : Math.min(i, 2)];
+
+  // She starts on the easiest level and the suggestion moves up each time she finishes one.
+  function suggestedLevel(pr, n) {
+    return Math.min(n - 1, (pr.lvBest === undefined ? -1 : pr.lvBest) + 1);
   }
 
   // Local calendar day, so "once a day" follows the family's clock rather than UTC.
@@ -204,10 +218,12 @@
     list.innerHTML = stories
       .map((s) => {
         const pr = progressOf(s.id);
-        const total = parse(s.text).length;
+        const lvls = levelsOf(s);
+        const cur = Math.min(pr.lv || 0, lvls.length - 1);
+        const total = parse(lvls[cur]).length;
         const status = pr.done
-          ? `⭐ הוּשְׁלַם${pr.bonusDay !== todayKey() ? ' · 🥚 בּוֹנוּס' : ''}`
-          : pr.par > 0 ? `פִּסְקָה ${pr.par + 1} מִתּוֹךְ ${total}` : `${total} פִּסְקָאוֹת`;
+          ? `⭐ הוּשְׁלַם${pr.bonusDay !== todayKey() ? ' · 🥚 בּוֹנוּס' : ''}${lvls.length > 1 && pr.lvBest !== undefined ? ` · ${levelLook(pr.lvBest, lvls.length)[0]}` : ''}`
+          : pr.par > 0 ? `פִּסְקָה ${pr.par + 1} מִתּוֹךְ ${total}` : lvls.length > 1 ? `${lvls.length} רָמוֹת ${lvls.map((_, i) => levelLook(i, lvls.length)[0]).join('')}` : `${total} פִּסְקָאוֹת`;
         const R = global.Renderer;
         let prize = '';
         if (s.builder) {
@@ -225,15 +241,47 @@
       .join('');
   }
 
-  function open(id) {
+  /* A story with several levels first asks which one to read, suggesting the next one up. */
+  function pick(id) {
     const s = global.App.allStories().find((x) => x.id === id);
     if (!s) return;
-    const pars = parse(s.text);
+    const lvls = levelsOf(s);
+    if (lvls.length < 2) return open(id, 0);
+    const pr = progressOf(id);
+    const rec = !pr.done && pr.par > 0 && pr.lv !== undefined ? Math.min(pr.lv, lvls.length - 1) : suggestedLevel(pr, lvls.length);
+    global.App.openModal(`
+      <h2>${esc(s.title)}</h2>
+      <p>בַּחֲרִי רָמָה לַקְּרִיאָה:</p>
+      ${lvls.map((t, i) => {
+        const [ico, name] = levelLook(i, lvls.length);
+        const mark = i === rec ? ' ⭐' : '';
+        return `<button class="btn${i === rec ? ' big' : ' alt'}" data-lv="${i}">${ico} ${name}${mark} <small>(${parse(t).length} פִּסְקָאוֹת)</small></button>`;
+      }).join('')}
+      <button class="btn ghost" data-close>סְגִירָה</button>`);
+    $('modal-card').querySelectorAll('[data-lv]').forEach((b) => {
+      b.onclick = () => {
+        global.App.closeModal();
+        open(id, Number(b.dataset.lv));
+      };
+    });
+  }
+
+  function open(id, lv) {
+    const s = global.App.allStories().find((x) => x.id === id);
+    if (!s) return;
+    const lvls = levelsOf(s);
+    lv = Math.max(0, Math.min(lvls.length - 1, lv || 0));
+    const pars = parse(lvls[lv]);
     if (!pars.length) return global.App.toast('הַסִּפּוּר רֵיק');
     story = s;
+    level = lv;
+    quizDone = false;
     rereadDna = 0;
     paragraphs = pars;
     const pr = progressOf(id);
+    // Switching level mid-story restarts from the top; paragraphs already rewarded stay rewarded.
+    if (!pr.done && (pr.lv || 0) !== lv) pr.par = 0;
+    pr.lv = lv;
     parIdx = pr.done || pr.par >= paragraphs.length ? 0 : pr.par;
     $('read-library').hidden = true;
     $('read-reader').hidden = false;
@@ -247,6 +295,7 @@
   function showParagraph() {
     words = paragraphs[parIdx].split(/\s+/);
     wordIdx = 0;
+    track = { dwell: [], cur: -1, start: 0, voice: 0, help: [], heard: 0 };
     $('reader-count').textContent = `פִּסְקָה ${parIdx + 1} מִתּוֹךְ ${paragraphs.length}`;
     $('reader-bar').style.width = `${(parIdx / paragraphs.length) * 100}%`;
     $('reader-text').innerHTML = words
@@ -267,7 +316,40 @@
       : 'קָרָאתִי (הַמְשֵׁךְ לַמִּלָּה הַבָּאָה) ➔';
     $('btn-advance').classList.toggle('finish', last);
     if (spans[wordIdx]) spans[wordIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    trackWord();
     startWordTimer();
+  }
+
+  /* Time on each word, up to 30 s (longer is treated as a break). Words skipped by voice get no time of their own. */
+  const WORD_CAP_MS = 30000;
+  const plainOf = (s) => global.Puzzles.stripNikud(s).replace(/[^א-ת]/g, ''); // for the parent's list: no nikud, no punctuation
+  function trackWord() {
+    if (!track || track.cur === wordIdx) return;
+    const now = Date.now();
+    if (track.cur >= 0) track.dwell[track.cur] = Math.min(WORD_CAP_MS, now - track.start);
+    track.cur = wordIdx;
+    track.start = now;
+  }
+
+  function logRead(lastPar, reread) {
+    if (!track || !global.Stats || track.cur < 0) return;
+    track.dwell[track.cur] = Math.min(WORD_CAP_MS, Date.now() - track.start);
+    track.cur = -1;
+    const measured = [];
+    track.dwell.forEach((ms, i) => { if (ms !== undefined) measured.push([i, ms]); });
+    const ms = measured.reduce((a, m) => a + m[1], 0);
+    const sorted = measured.map((m) => m[1]).sort((a, b) => a - b);
+    const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+    const slow = measured
+      .filter((m) => m[1] >= Math.max(4000, median * 2.5))
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map((m) => [plainOf(words[m[0]]), m[1]])
+      .filter((m) => m[0]);
+    global.Stats.log('read', {
+      story: story.title, sid: story.id, lv: level, par: parIdx + 1, words: words.length, ms,
+      v: track.voice, slow, help: track.help, heard: track.heard, reread, last: lastPar,
+    });
   }
 
   /* Tapping through is only accepted after a short time that grows with the word's length,
@@ -302,8 +384,56 @@
     }
   }
 
+  /* After the last paragraph of a story that has questions (the first option in stories.json is the right one):
+     one question at a time, wrong answers can be retried. First-try answers earn a little DNA the first time through. */
+  let quizDone = false;
+
+  function showQuiz(then) {
+    const App = global.App;
+    const qs = story.questions;
+    const pr = progressOf(story.id);
+    let i = 0;
+    let gained = 0;
+    const ask = () => {
+      const q = qs[i];
+      const opts = global.Puzzles.util.shuffle(q.o.map((t, k) => ({ t, ok: k === 0 })));
+      let missed = false;
+      App.openModal(`
+        <h2>🧠 שְׁאֵלָה ${i + 1} מִתּוֹךְ ${qs.length}</h2>
+        <p class="quiz-q">${esc(q.q)}</p>
+        ${opts.map((o, k) => `<button class="btn alt quiz-opt" data-k="${k}">${esc(o.t)}</button>`).join('')}
+        <div class="pz-feedback" id="quiz-fb" aria-live="polite"></div>`);
+      $('modal-card').querySelectorAll('.quiz-opt').forEach((b) => {
+        b.onclick = () => {
+          const o = opts[Number(b.dataset.k)];
+          if (o.ok) {
+            if (global.Stats) global.Stats.log('quiz', { ok: !missed, sid: story.id, q: i });
+            if (!missed && !pr.done) { gained += 2; App.addDna(2); }
+            i++;
+            if (i < qs.length) return ask();
+            App.save();
+            App.closeModal();
+            if (gained) App.toast(`🧠 +${gained} דנ״א עַל תְּשׁוּבוֹת נְכוֹנוֹת`);
+            then();
+          } else {
+            missed = true;
+            b.disabled = true;
+            b.classList.add('wrong');
+            if (global.Stats) global.Stats.log('quiz', { ok: false, sid: story.id, q: i });
+            $('quiz-fb').textContent = 'כִּמְעַט! קִרְאִי שׁוּב אֶת הַשְּׁאֵלָה וְנַסִּי עוֹד פַּעַם 💪';
+            $('quiz-fb').className = 'pz-feedback bad';
+          }
+        };
+      });
+    };
+    ask();
+  }
+
   function finishParagraph() {
     const App = global.App;
+    if (parIdx === paragraphs.length - 1 && !quizDone && story.questions && story.questions.length) {
+      return showQuiz(() => { quizDone = true; finishParagraph(); });
+    }
     const listened = global.Town ? global.Town.onRead() : 0;
     if (listened) App.toast(`📚 ${listened === 1 ? 'דִּינוֹזָאוּר אֶחָד הִקְשִׁיב' : `${listened} דִּינוֹזָאוּרִים הִקְשִׁיבוּ`} בַּסִּפְרִיָּה ❤️`);
     const pr = progressOf(story.id);
@@ -315,6 +445,7 @@
       App.toast('הַסִּפּוּר הַזֶּה צָרִיךְ גִּרְסָה חֲדָשָׁה. סִגְרִי וּפִתְחִי אֶת הָאֶפְלִיקַצְיָה וְנַסִּי שׁוּב 🔄');
       return;
     }
+    logRead(lastPar, rereading);
     const dnaGain = first ? 10 : 0;
     let update = null;
     let reread = null;
@@ -326,6 +457,7 @@
     }
     if (rereading) reread = rereadBonus(pr, lastPar);
     pr.par = lastPar ? 0 : parIdx + 1;
+    if (lastPar) pr.lvBest = Math.max(pr.lvBest === undefined ? -1 : pr.lvBest, level);
 
     let legendary = null;
     let bonus = 0;
@@ -411,12 +543,21 @@
   function init() {
     $('story-list').addEventListener('click', (e) => {
       const card = e.target.closest('.story-card');
-      if (card) open(card.dataset.id);
+      if (card) pick(card.dataset.id);
     });
     $('reader-text').addEventListener('click', advance);
     $('btn-advance').addEventListener('click', advance);
-    $('btn-speak-word').addEventListener('click', () => global.App.speak(words[wordIdx]));
-    $('btn-speak-par').addEventListener('click', () => global.App.speak(paragraphs[parIdx]));
+    $('btn-speak-word').addEventListener('click', () => {
+      if (track && words[wordIdx]) {
+        const w = plainOf(words[wordIdx]);
+        if (w && !track.help.includes(w)) track.help.push(w);
+      }
+      global.App.speak(words[wordIdx]);
+    });
+    $('btn-speak-par').addEventListener('click', () => {
+      if (track) track.heard++;
+      global.App.speak(paragraphs[parIdx]);
+    });
     $('btn-reader-back').addEventListener('click', () => {
       if (global.speechSynthesis) global.speechSynthesis.cancel();
       stopListening();

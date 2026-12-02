@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>מַעְבַּדַּת הַלְּבֵנִים</title>
+  <meta name="theme-color" content="#e4572e">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span>🧱</span> מַעְבַּדַּת הַלְּבֵנִים</div>
+    <div class="hud">
+      <button class="chip chip-btn" id="btn-parent" aria-label="לְמְבוּגָרִים">🔒</button>
+      <span class="chip" title="הַזְמָנוֹת שֶׁהִשְׁלַמְתְּ">📋 <b id="hud-orders">0</b></span>
+      <a class="chip home" href="../" title="תַּפְרִיט הַמִּשְׂחָקִים" aria-label="תַּפְרִיט הַמִּשְׂחָקִים">🏠</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="screen" id="screen-orders">
+      <h2>📋 הַזְמָנוֹת</h2>
+      <p class="muted">בַּחֲרִי הַזְמָנָה. כָּל הַזְמָנָה הִיא שָׁלוֹשׁ מְשִׂימוֹת קְטַנּוֹת.</p>
+      <div id="order-list"></div>
+    </section>
+
+    <section class="screen" id="screen-order" hidden>
+      <div class="order-head">
+        <button class="icon-btn" id="btn-order-back" aria-label="חֲזָרָה">➜</button>
+        <h2 id="order-title"></h2>
+        <span class="order-step" id="order-step"></span>
+      </div>
+      <div id="order-box"></div>
+    </section>
+
+    <section class="screen" id="screen-sandbox" hidden>
+      <h2>🧱 אֲרַגֵּז הַלְּבֵנִים</h2>
+      <div class="sb-wrap"><svg id="sb-svg" role="img" aria-label="לוּחַ בְּנִיָּה"></svg></div>
+      <div class="sb-tools">
+        <button class="btn small on" id="sb-place">🧱 לְהַנִּיחַ</button>
+        <button class="btn small alt" id="sb-erase">🧽 לְהָסִיר</button>
+        <button class="btn small alt" id="sb-rot">🔄 לְסַבֵּב</button>
+        <button class="btn small ghost" id="sb-undo">↩️</button>
+        <button class="btn small danger" id="sb-clear">🗑️</button>
+      </div>
+      <div class="sb-pal" id="sb-pieces"></div>
+      <div class="sb-pal" id="sb-colors"></div>
+      <p class="muted" id="sb-count"></p>
+    </section>
+
+    <section class="screen" id="screen-pets" hidden>
+      <h2>🐾 יְצוּרֵי לְבֵנִים</h2>
+      <p class="muted" id="pets-note"></p>
+      <div class="pet-grid" id="pet-grid"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="modal" class="modal" hidden><div class="modal-card" id="modal-card"></div></div>
+
+  <nav class="tabbar">
+    <button data-tab="orders" class="on"><span>📋</span>הַזְמָנוֹת</button>
+    <button data-tab="sandbox"><span>🧱</span>אֲרַגֵּז</button>
+    <button data-tab="pets"><span>🐾</span>יְצוּרִים</button>
+  </nav>
+
+  <script src="js/app.js"></script>
+  <script src="js/creatures.js"></script>
+  <script src="js/sandbox.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/stats-view.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

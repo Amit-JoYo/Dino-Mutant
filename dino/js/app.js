@@ -42,6 +42,9 @@
       writing: {}, // Hebrew writing: style (print|hand) -> letter -> { n: successful tracings }
       cloud: { on: false, code: '', className: '', name: '', locked: false, showcase: [], seen: 0, lastGiftDay: '' },
       town: null,
+      skill: {}, // adaptive difficulty per puzzle kind: { lv: 0..2, up, dn }
+      unlock: { h2: false }, // parent switch: multiplication, division and numbers to 1,000
+      mission: null, // today's mission: { day, kinds, done, paid }
     };
   }
 
@@ -66,6 +69,8 @@
     global.Nursery.migrate(s);
     s.wardrobe = Array.from(new Set((Array.isArray(s.wardrobe) ? s.wardrobe : []).concat(global.Wardrobe.STARTERS)));
     s.cloud = Object.assign(defaults().cloud, s.cloud || {});
+    s.unlock = Object.assign({ h2: false }, s.unlock || {});
+    if (!s.skill || typeof s.skill !== 'object') s.skill = {};
     if (!Array.isArray(s.cloud.showcase)) s.cloud.showcase = [];
     global.Town.migrate(s);
     repairLegends(s);
@@ -73,17 +78,31 @@
     return s;
   }
 
-  // stories.json entries may use "paragraphs": [...] instead of a single "text" with line breaks.
+  // stories.json entries may use "paragraphs": [...] instead of a single "text" with line breaks,
+  // or "levels": [[...], [...], ...] (easiest first) with one paragraph list per reading level.
+  function storyLevels(s) {
+    if (Array.isArray(s.levels)) {
+      const lv = s.levels
+        .map((l) => (Array.isArray(l) ? l.join('\n') : String(l || '')))
+        .filter((t) => t.trim());
+      if (lv.length) return lv;
+    }
+    if (Array.isArray(s.paragraphs) && s.paragraphs.length) return [s.paragraphs.join('\n')];
+    return s.text ? [String(s.text)] : [];
+  }
+
   function normalizeStories(list) {
     if (!Array.isArray(list)) return [];
     return list
-      .filter((s) => s && s.id && s.title && (s.text || (Array.isArray(s.paragraphs) && s.paragraphs.length)))
+      .filter((s) => s && s.id && s.title && storyLevels(s).length)
       .map((s) => ({
         id: String(s.id),
         title: String(s.title),
-        text: Array.isArray(s.paragraphs) ? s.paragraphs.join('\n') : String(s.text),
+        levels: storyLevels(s),
+        text: storyLevels(s).slice(-1)[0],
         legend: LEGEND_ORDER.includes(s.legend) ? s.legend : '',
         builder: s.builder === true,
+        questions: (Array.isArray(s.questions) ? s.questions : []).filter((x) => x && x.q && Array.isArray(x.o) && x.o.length >= 2),
         shared: true,
       }));
   }
@@ -261,13 +280,14 @@
 
     /* ---- tabs ---- */
     showTab(name) {
+      global.Stats.setTab(name);
       if (global.speechSynthesis) global.speechSynthesis.cancel();
       document.querySelectorAll('.screen').forEach((s) => (s.hidden = s.id !== `screen-${name}`));
       document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
       if (name !== 'trail') global.Expedition.stop();
       if (name !== 'read') global.Reading.stopListening();
       if (name !== 'world') global.World.leave();
-      if (name === 'lab') App.renderLabDino();
+      if (name === 'lab') { App.renderLabDino(); global.Mission.render(); }
       if (name === 'world') global.World.enter();
       if (name === 'zoo') App.renderZoo();
       if (name === 'trail') global.Expedition.renderIntro();
@@ -285,6 +305,14 @@
       const b = $('btn-mutate');
       b.disabled = d.legendary;
       b.textContent = d.legendary ? '✨ אַגָּדִי' : `🧬 מוּטַצְיָה (${MUTATE_COST} דנ״א)`;
+    },
+
+    renderKindChips() {
+      const kinds = global.Puzzles.visibleKinds();
+      if (!kinds.some((k) => k.id === App._labKind) && App._labKind !== 'mix') App._labKind = 'mix';
+      $('kind-chips').innerHTML = kinds.map(
+        (k) => `<button class="chip${k.id === App._labKind ? ' on' : ''}" data-kind="${k.id}">${k.label}</button>`
+      ).join('');
     },
 
     mountLabPuzzle() {
@@ -416,6 +444,11 @@
         <button class="btn" id="p-words-save">שְׁמִירַת מִלִּים</button>
         <h3>🏫 שִׁתּוּף בַּכִּתָּה</h3>
         <div id="p-cloud"></div>
+        <h3>🔓 חוֹמֶר לַמַּחֲצִית הַשְּׁנִיָּה</h3>
+        <label class="p-check"><input type="checkbox" id="p-h2"> כֶּפֶל, חִלּוּק וּמִסְפָּרִים עַד 1,000 (מוֹפִיעִים בַּמַּעְבָּדָה)</label>
+        <h3>📊 סְטָטִיסְטִיקָה</h3>
+        <p class="muted">מָה הִיא תִּרְגְּלָה, אֵיפֹה טָעֲתָה וְכַמָּה זְמַן לָקַח לָהּ לִקְרֹא. נִשְׁמָר רַק בַּמַּכְשִׁיר הַזֶּה.</p>
+        <button class="btn small alt" id="p-stats">📊 הַצָּגַת סְטָטִיסְטִיקָה</button>
         <h3>🧹 אִתְחוּל</h3>
         <button class="btn small danger" id="p-reset">מְחִיקַת כׇּל הַהִתְקַדְּמוּת</button>
         <p class="muted" id="p-ver"></p>
@@ -429,8 +462,8 @@
       global.Cloud.mountParent($('p-cloud'));
       if (global.caches) {
         global.caches.keys().then((keys) => {
-          const v = keys.find((k) => k.startsWith('dino-mutant-'));
-          if (v && $('p-ver')) $('p-ver').textContent = `גִּרְסָה: ${v.replace('dino-mutant-', '')}`;
+          const v = keys.find((k) => k.startsWith('dino-app-'));
+          if (v && $('p-ver')) $('p-ver').textContent = `גִּרְסָה: ${v.replace('dino-app-', '')}`;
         }).catch(() => {});
       }
       $('p-add').onclick = () => {
@@ -484,13 +517,53 @@
         App.save();
         App.toast(st.words.length >= 3 ? 'הַמִּלִּים נִשְׁמְרוּ ✔' : 'נִשְׁמַר. צָרִיךְ לְפָחוֹת 3 מִלִּים כְּדֵי שֶׁיֻשְׁתַּמְּשׁוּ בָּהֶן');
       };
+      $('p-stats').onclick = () => App.renderStats(7);
+      $('p-h2').checked = !!st.unlock.h2;
+      $('p-h2').onchange = () => {
+        st.unlock.h2 = $('p-h2').checked;
+        App.save();
+        App.renderKindChips();
+        App.toast(st.unlock.h2 ? 'הַחוֹמֶר הוּפְעַל בַּמַּעְבָּדָה' : 'הַחוֹמֶר כּוּבָּה');
+      };
       $('p-reset').onclick = async () => {
-        if (!global.confirm('לִמְחֹק אֶת כׇּל הַהִתְקַדְּמוּת וְהַדִּינוֹזָאוּרִים?')) return;
+        if (!global.confirm('לִמְחֹק אֶת כׇּל הַהִתְקַדְּמוּת, הַדִּינוֹזָאוּרִים וְהַסְּטָטִיסְטִיקָה?')) return;
         try {
           await global.Cloud.deleteAll();
         } catch (e) { /* offline: the owner can remove the stale member */ }
+        global.Stats.clear();
         localStorage.removeItem(KEY);
         global.location.reload();
+      };
+    },
+
+    /* Parent-only statistics screen (reached from the parent menu, behind the multiplication gate). */
+    renderStats(days) {
+      days = days === 30 ? 30 : 7;
+      App.openModal(`
+        <h2>📊 סטטיסטיקה</h2>
+        <div class="st-range">
+          <button class="chip${days === 7 ? ' on' : ''}" data-days="7">7 ימים</button>
+          <button class="chip${days === 30 ? ' on' : ''}" data-days="30">30 ימים</button>
+        </div>
+        ${global.Stats.html(days)}
+        <div class="row"><button class="btn small alt" id="st-copy">📋 העתקה כטקסט</button><button class="btn small danger" id="st-clear">🗑️ ניקוי סטטיסטיקה</button></div>
+        <div class="row"><button class="btn" id="st-back">חזרה</button><button class="btn ghost" data-close>סגירה</button></div>`);
+      document.querySelectorAll('.st-range [data-days]').forEach((b) => {
+        b.onclick = () => App.renderStats(Number(b.dataset.days));
+      });
+      $('st-back').onclick = () => App.renderParent();
+      $('st-copy').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(global.Stats.text(days));
+          App.toast('הועתק ✔');
+        } catch (e) {
+          App.toast('אי אפשר להעתיק בדפדפן הזה');
+        }
+      };
+      $('st-clear').onclick = () => {
+        if (!global.confirm('לנקות את כל הסטטיסטיקה? ההתקדמות במשחק לא תימחק.')) return;
+        global.Stats.clear();
+        App.renderStats(days);
       };
     },
 
@@ -523,9 +596,7 @@
       });
 
       App._labKind = 'mix';
-      $('kind-chips').innerHTML = global.Puzzles.KINDS.map(
-        (k) => `<button class="chip${k.id === 'mix' ? ' on' : ''}" data-kind="${k.id}">${k.label}</button>`
-      ).join('');
+      App.renderKindChips();
       $('kind-chips').addEventListener('click', (e) => {
         const b = e.target.closest('.chip');
         if (!b) return;
@@ -536,11 +607,14 @@
 
       global.Reading.init();
       global.Writing.init();
+      global.Spelling.init();
       global.Expedition.init();
       global.World.init();
       global.Share.init();
       global.Nursery.init();
       global.Cloud.autoSync();
+      global.Stats.start();
+      global.Mission.init();
       App.refreshHud();
       App.mountLabPuzzle();
       App.showTab('lab');

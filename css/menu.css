@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Rubik', 'Varela Round', system-ui, sans-serif;
+  color: #1f3b2c;
+  background: linear-gradient(180deg, #d9f3e2 0%, #eaf7ee 40%, #f6fbe9 100%) fixed;
+}
+.menu {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 28px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+h1 { margin: 0 0 6px; text-align: center; font-size: 1.9rem; }
+.game {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(30, 60, 40, .22);
+  transition: transform .15s;
+}
+.game:active { transform: scale(.97); }
+.game .ico { font-size: 3.2rem; line-height: 1; }
+.game .txt { display: flex; flex-direction: column; gap: 4px; }
+.game b { font-size: 1.6rem; }
+.game small { font-size: 1.05rem; opacity: .92; }
+.dino { background: linear-gradient(135deg, #3fa564, #2e7d4f); }
+.words { background: linear-gradient(135deg, #8f74ff, #5a3fd0); }
+.bricks { background: linear-gradient(135deg, #ff9a66, #e4572e); }
+.soon { opacity: .55; filter: grayscale(.4); box-shadow: none; cursor: default; }

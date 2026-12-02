@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>הַמִּשְׂחָקִים שֶׁלִּי</title>
+  <meta name="theme-color" content="#2e7d4f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+  <main class="menu">
+    <h1>בַּחֲרִי מִשְׂחָק</h1>
+    <a class="game dino" href="dino/">
+      <span class="ico">🦖</span>
+      <span class="txt"><b>דִּינוֹ-מוּטַנְט</b><small>עִבְרִית וְחֶשְׁבּוֹן</small></span>
+    </a>
+    <a class="game words" href="wordlings/">
+      <span class="ico">🔮</span>
+      <span class="txt"><b>Wordlings</b><small>אַנְגְּלִית</small></span>
+    </a>
+    <a class="game bricks" href="brick-lab/">
+      <span class="ico">🧱</span>
+      <span class="txt"><b>מַעְבַּדַּת הַלְּבֵנִים</b><small>צוּרוֹת וּמַדָּעִים</small></span>
+    </a>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

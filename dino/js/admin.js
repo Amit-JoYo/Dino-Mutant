@@ -163,7 +163,7 @@
 
   async function start() {
     if (!/^https?:$/.test(location.protocol)) {
-      $('status').textContent = 'יש לפתוח את הדף דרך כתובת אינטרנט (http://localhost:8765/admin.html או האתר באינטרנט) ולא ישירות מהקובץ';
+      $('status').textContent = 'יש לפתוח את הדף דרך כתובת אינטרנט (http://localhost:8765/dino/admin.html או האתר באינטרנט) ולא ישירות מהקובץ';
       return;
     }
     if (!window.FIREBASE_CONFIG) {

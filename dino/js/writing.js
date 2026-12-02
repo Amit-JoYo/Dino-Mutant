@@ -444,6 +444,7 @@
   function renderPick() {
     const st = STYLES[styleKey];
     $('write-pad').hidden = true;
+    $('write-spell').hidden = true;
     $('write-pick').hidden = false;
     document.querySelectorAll('#write-styles button').forEach((b) => b.classList.toggle('on', b.dataset.style === styleKey));
     const cell = ([ch, name], i) => {
@@ -482,7 +483,7 @@
     const pr = progressOf(styleKey, ch);
     const target = buildTarget(ch, st);
     if (pad) stopDemo();
-    pad = { ch, name, st, ctx, size, strokes: [], cur: null, peek: false, hints: null, step: stepOf(pr.n), target, paths: pathsOf(target, ch, st), demo: null, raf: 0, showHow: false, timer: 0, busy: false };
+    pad = { ch, name, st, ctx, size, strokes: [], cur: null, peek: false, hints: null, step: stepOf(pr.n), target, paths: pathsOf(target, ch, st), demo: null, raf: 0, showHow: false, timer: 0, busy: false, t0: Date.now(), tries: 0 };
     $('write-name').textContent = name;
     renderStep();
     redraw();
@@ -774,6 +775,7 @@
   function clearInk() {
     if (!pad) return;
     clearTimeout(pad.timer);
+    if (pad.strokes.length) pad.tries++;
     pad.strokes = [];
     pad.hints = null;
     $('write-feedback').textContent = '';
@@ -803,6 +805,8 @@
     }
     if (res.ok) return success();
     if (auto) return;
+    if (global.Stats) global.Stats.log('letter', { ok: false, ch: pad.ch, style: styleKey, step: pad.step, reason: res.reason, other: res.other });
+    pad.tries++;
     $('write-feedback').textContent = res.reason === 'similar' ? `זֶה נִרְאֶה כְּמוֹ ${res.other}. נַסִּי שׁוּב 🤔` : MESSAGES[res.reason];
     if (res.reason === 'missing' && pad.step < 2) {
       pad.hints = res.missing;
@@ -826,6 +830,7 @@
     pr.n++;
     const after = starsOf(pr.n);
     const stepBefore = pad.step;
+    if (global.Stats) global.Stats.log('letter', { ok: true, ch: pad.ch, style: styleKey, step: stepBefore, ms: Math.min(300000, Date.now() - pad.t0), tries: pad.tries });
     App.addDna(2);
     let extra = '';
     if (after > before) {

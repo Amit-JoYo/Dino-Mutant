@@ -453,6 +453,7 @@
     });
     pz = global.Puzzles.mount(global.document.getElementById('tc-pz'), {
       kind: 'build',
+      source: 'build',
       onSolved: () => setTimeout(() => finishBuild(lotId, type), 1100),
     });
   }

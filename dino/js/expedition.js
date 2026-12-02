@@ -132,6 +132,7 @@
         const box = $('trail-puzzle');
         global.Puzzles.mount(box, {
           kind: 'mix',
+          source: 'trail',
           onSolved: () => {
             setTimeout(() => {
               if (my !== token) return;
