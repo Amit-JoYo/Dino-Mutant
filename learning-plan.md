@@ -8,7 +8,7 @@ Status (2026-12-02): **everything in sections 2 to 5 is built** except the items
 - **Name check:** a web search found a registered US trademark **BRICKLAB** (Brick24 GmbH, toy building blocks, class 28). Our app is free and non-commercial and its visible name is Hebrew (מַעְבַּדַּת הַלְּבֵנִים), but avoid promoting the English name "Brick Lab". If the app is ever published beyond the family, pick a different English name (the folder `brick-lab/` could be renamed) and do a proper trademark search.
 - Hebrew words: the nikud in the new puzzle data should be read once by a Hebrew speaker (`js/puzzles-he.js`, `js/puzzles-math.js`, the `questions` in `stories.json`).
 - Ideas not built: reading and writing tasks in the daily mission, Brick Lab creatures shown inside Dino Mutant. (Done: the combined parent screen on the menu, for all three games.)
-- **Factory ideas for later:** a painter machine (colours and the colour words), a packing line (multiplication: boxes of 5), a shop window that sells to the creatures, a workers' break room (the creatures' moods), products she can place in the sandbox, and light and shadow or states of matter as machines (a furnace that melts, a lamp room).
+- **Factory ideas for later:** more things to choose from (a train, a plane, a castle), the 3D board as a place to put finished projects, a painter machine (colours and the colour words), a packing line (multiplication: boxes of 5), a shop window that sells to the creatures, a workers' break room (the creatures' moods), plates and slopes and doors for the 3D bricks, and light and shadow or states of matter as machines (a furnace that melts, a lamp room).
 
 ## Decisions so far
 

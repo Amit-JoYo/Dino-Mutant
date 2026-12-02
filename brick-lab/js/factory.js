@@ -255,7 +255,7 @@
       </div>
       <div class="row"><button class="btn alt" data-act="shop">🛒 חֲנוּת</button></div>
       <p class="muted">מַכְבֵּשׁ עוֹשֶׂה לְבֵנִים, מְרַכֵּב עוֹשֶׂה מוּצָרִים, וְלָקוֹחוֹת מְשַׁלְּמִים בִּבְרָגִים. כָּל עֲבוֹדָה הִיא שְׁאֵלָה קְטַנָּה.</p>`;
-    global.Car.render();
+    global.Project.render();
   }
 
   function init() {

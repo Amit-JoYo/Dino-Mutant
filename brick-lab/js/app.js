@@ -112,9 +112,10 @@
       BL.save();
       BL.refreshHud();
       const lines = [];
-      const carPart = global.Car ? global.Car.earn() : null;
-      if (carPart) lines.push(`🚗 חֵלֶק חָדָשׁ לָרֶכֶב: ${carPart.i} ${carPart.n}`);
-      else lines.push('🔩 עוֹד 10 בְּרָגִים לַמִּפְעָל (הָרֶכֶב כְּבָר מוּכָן לְהַרְכָּבָה)');
+      const carPart = global.Project ? global.Project.earn() : null;
+      if (carPart && carPart.generic) lines.push('🧩 חֵלֶק חָדָשׁ מְחַכֶּה בַּמִּפְעָל. בַּחֲרִי מָה לִבְנוֹת!');
+      else if (carPart) lines.push(`🔧 חֵלֶק חָדָשׁ לַפְּרוֹיֶקְט: ${carPart.i} ${carPart.n}`);
+      else lines.push('🔩 עוֹד 10 בְּרָגִים לַמִּפְעָל (הַפְּרוֹיֶקְט כְּבָר מוּכָן לְהַרְכָּבָה)');
       BL.save();
       if (after.colors > before.colors) lines.push(`🎨 צֶבַע חָדָשׁ: ${COLORS[after.colors - 1][1]}`);
       if (after.pieces > before.pieces) lines.push(`🧱 לְבֵנָה חֲדָשָׁה בָּאֲרַגֵּז: ${PIECES[after.pieces - 1][0]}×${PIECES[after.pieces - 1][1]}`);

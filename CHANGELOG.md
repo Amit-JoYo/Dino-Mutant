@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02: Brick Lab: real 3D bricks, and she chooses what the factory builds
+
+### Added
+- **3D sandbox** (`js/sandbox3d.js`, `vendor/three-lite.min.js`): bricks are real 3D objects on a studded baseplate with lighting and shadows. Drag turns the view, pinch or scroll zooms, a tap puts the chosen brick down (it drops until it rests on the baseplate or other bricks; you can build towers, walls, bridges, up to 14 layers), the sponge removes a brick and the bricks above it settle. Same palette, colours, sizes and unlocks as before; undo and clear work. Saved as `state.sandbox3d`. If WebGL is not available the old flat board is used (`sandbox.js`).
+- `vendor/` has a trimmed build of [three.js](https://threejs.org) r187 (MIT, `LICENSE-three.txt`, 558 KB), made with `esbuild` from `three-lite.src.js` (the command is in that file). Cached by the service worker for offline use.
+- **Build projects** (`js/project.js`, replaces `car.js`): she chooses what the factory builds: 🚗 car, 🚀 rocket, ⛵ boat or 🤖 robot (8 parts each, drawn in SVG). Every finished order makes the next part (before she has chosen, the part waits in a bank); in the factory she bolts the parts on, and when all 8 are on the project does its thing: the car drives (horn), the rocket lifts off (engine sound), the boat sails (ship horn), the robot dances (beeps). Then it goes to the garage (+60 studs) and she chooses what to build next. An older save that was building a car is migrated.
+- Cache `brick-lab-v9`.
+
+## 2026-12-02: Brick Lab car project
 ## 2026-12-02: Brick Lab factory
 
 ### Added

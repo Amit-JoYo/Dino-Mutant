@@ -26,6 +26,7 @@ No ads, no purchases, no accounts. Progress stays on the device (`localStorage`)
 
 Latest changes, newest first. The full history, with technical details, is in [CHANGELOG.md](CHANGELOG.md).
 
+- **2026-12-02: Brick Lab in 3D, and choose what to build.** The brick box is now real 3D: turn the view with a finger, stack bricks into towers, houses and bridges, with shadows. In the factory she chooses what to build (a car, a rocket, a boat or a robot); every finished order makes a part, she bolts them on, and then the car drives, the rocket launches, the boat sails or the robot dances.
 - **2026-12-02: Brick Lab factory 🏭.** The brick creatures now work in a factory: she puts them at a press (makes bricks) or an assembler (builds houses, cars, bridges, rockets and castles), customers pay in studs, and the studs buy more machines and upgrades. Every job is a small maths question (adding rounds of bricks, subtracting what is used).
 - **2026-12-02: One parent screen for all three games.** On the menu page, 🔒 (with the multiplication gate) shows what she practised in Dino Mutant, Brick Lab and Wordlings over the last 7 or 30 days: mistakes, slow words, hard letters and English words, and a text summary to copy. Stays on the device.
 - **2026-12-02: Nicer graphics.** The games menu, Brick Lab (shiny moulded bricks, brick creatures with faces, a bubbling water tank, confetti) and the lab puzzle buttons (now in groups) have a fresh look.
@@ -82,7 +83,7 @@ The root is a small games menu; each game is a separate app in its own folder wi
 |---|---|
 | `index.html`, `css/menu.css`, `js/parent.js`, `sw.js`, `manifest.json` | The games menu and the parent screen for all three games |
 | `wordlings/` | Wordlings, the English game |
-| `brick-lab/` | Brick Lab (prototype): `js/orders.js` (shape and float/sink orders), `js/sandbox.js` (stud board), `js/creatures.js`, `js/app.js` (progress, rewards, stats log), `js/main.js` (screens) |
+| `brick-lab/` | Brick Lab: `js/orders.js` (the orders), `js/sandbox3d.js` (3D brick box, three.js in `vendor/`), `js/sandbox.js` (flat fallback board), `js/factory.js` (machines, workers, customers), `js/project.js` (choose and build a car, rocket, boat or robot), `js/creatures.js`, `js/app.js` (progress, rewards, stats log), `js/stats-view.js` (parent screen), `js/main.js` (screens) |
 | `dino/` | Dino Mutant; every file in the table below is inside this folder |
 | `firestore.rules`, `firebase.json` | Class sharing rules for the Firebase console |
 | `learning-plan.md` | Plan for the learning goals, statistics and the Brick Lab game |

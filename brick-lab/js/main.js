@@ -24,7 +24,7 @@
       const tab = name === 'order' ? 'orders' : name;
       document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
       if (name === 'orders') global.Orders.renderList();
-      if (name === 'sandbox') global.Sandbox.enter();
+      if (name === 'sandbox') BLMain.board.enter();
       if (name === 'factory') global.Factory.enter();
       if (name === 'pets') renderPets();
     },
@@ -38,9 +38,11 @@
     });
     global.Orders.init();
     global.Factory.init();
-    global.Car.init();
+    global.Project.init();
     global.BLStats.init();
-    global.Sandbox.init();
+    // The 3D board when the browser can do it (the module script has run before this point), else the flat board.
+    BLMain.board = global.Sandbox3D && global.Sandbox3D.init() ? global.Sandbox3D : global.Sandbox;
+    if (BLMain.board === global.Sandbox) global.Sandbox.init();
     BL.refreshHud();
     BLMain.show('orders');
     if (global.speechSynthesis) global.speechSynthesis.getVoices();
