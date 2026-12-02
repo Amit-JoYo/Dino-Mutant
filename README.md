@@ -26,6 +26,7 @@ No ads, no purchases, no accounts. Progress stays on the device (`localStorage`)
 
 Latest changes, newest first. The full history, with technical details, is in [CHANGELOG.md](CHANGELOG.md).
 
+- **2026-12-02: Nicer graphics.** The games menu, Brick Lab (shiny moulded bricks, brick creatures with faces, a bubbling water tank, confetti) and the lab puzzle buttons (now in groups) have a fresh look.
 - **2026-12-02: A bigger lab, matching the 2nd-grade goals.** New puzzles in the DNA lab: adding and subtracting up to 100 (with regrouping), bigger or smaller (< > =), even and odd, the number line, skip counting, two-step word problems, and Hebrew grammar (plural, feminine, past/present/future), look-alike words (פַּח/פַּךְ), words without nikud and putting sentences in order. Difficulty follows her: harder after 5 right answers in a row, easier after 2 misses. Multiplication, division and numbers to 1,000 are there too, but hidden until a parent switches them on in parent mode.
 - **2026-12-02: Daily mission 🎯.** Three puzzles a day (picked from what she finds hardest), with a small DNA bonus.
 - **2026-12-02: Questions after stories, and spelling.** Some stories now ask 3 questions after the last paragraph. In ✍️ writing there is a new 🔤 game: she hears a word and builds it from letter tiles.

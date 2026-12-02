@@ -119,7 +119,10 @@
         lines.push('🐾 יְצוּר לְבֵנִים חָדָשׁ!');
         pet = `<div class="pet-big">${global.Creatures.svg(after.pets - 1, 160)}</div>`;
       }
+      const colors = BL.COLORS.map((c) => c[0]);
+      const confetti = Array.from({ length: 26 }, (_, i) => `<i class="conf" style="left:${(i * 37) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 9) * 0.12}s;transform:rotate(${i * 29}deg)"></i>`).join('');
       BL.openModal(`
+        <div class="confetti" aria-hidden="true">${confetti}</div>
         <h2>🎉 הַהַזְמָנָה מוּכָנָה!</h2>
         ${pet}
         ${lines.length ? lines.map((l) => `<p class="reward">${l}</p>`).join('') : '<p class="reward">יוֹפִי! עוֹד הַזְמָנָה אַחַת וְיֵשׁ פְּרָס חָדָשׁ</p>'}

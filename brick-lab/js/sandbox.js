@@ -31,17 +31,35 @@
   function brickSvg(b) {
     const c = BL.COLORS[b.c][0];
     let studs = '';
-    for (let i = 0; i < b.w; i++) studs += `<rect x="${(b.x + i) * S + 9}" y="${b.y * S - 4}" width="18" height="6" rx="3" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width="1"/>`;
-    return `${studs}<rect x="${b.x * S + 1}" y="${b.y * S + 1}" width="${b.w * S - 2}" height="${b.h * S - 2}" rx="4" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
-      <rect x="${b.x * S + 4}" y="${b.y * S + 4}" width="${b.w * S - 8}" height="7" rx="3" fill="rgba(255,255,255,.3)"/>`;
+    for (let i = 0; i < b.w; i++) {
+      const cx = (b.x + i) * S + S / 2;
+      const cy = b.y * S;
+      studs += `<rect x="${cx - 10}" y="${cy - 5}" width="20" height="7" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>
+        <ellipse cx="${cx}" cy="${cy - 5}" rx="10" ry="4.5" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>
+        <ellipse cx="${cx}" cy="${cy - 5}" rx="10" ry="4.5" fill="url(#sb-stud)"/>`;
+    }
+    return `${studs}<rect x="${b.x * S + 1}" y="${b.y * S + 1}" width="${b.w * S - 2}" height="${b.h * S - 2}" rx="4" fill="${c}" stroke="rgba(0,0,0,.4)" stroke-width="2"/>
+      <rect x="${b.x * S + 1}" y="${b.y * S + 1}" width="${b.w * S - 2}" height="${b.h * S - 2}" rx="4" fill="url(#sb-shine)"/>`;
   }
+
+  const DEFS = `<defs>
+    <linearGradient id="sb-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+    <radialGradient id="sb-stud" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="sb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8efff"/><stop offset="1" stop-color="#fff8ef"/></linearGradient>
+  </defs>`;
 
   function render() {
     let grid = '';
     for (let x = 0; x <= COLS; x++) grid += `<line x1="${x * S}" y1="0" x2="${x * S}" y2="${ROWS * S}"/>`;
     for (let y = 0; y <= ROWS; y++) grid += `<line x1="0" y1="${y * S}" x2="${COLS * S}" y2="${y * S}"/>`;
-    $('sb-svg').setAttribute('viewBox', `0 -8 ${COLS * S} ${ROWS * S + 8}`);
-    $('sb-svg').innerHTML = `<rect x="0" y="0" width="${COLS * S}" height="${ROWS * S}" fill="#fff8ef"/><g stroke="#ecd9c0" stroke-width="1">${grid}</g>${bricks().map(brickSvg).join('')}`;
+    // The baseplate along the bottom: a green strip with studs.
+    let plate = '';
+    for (let x = 0; x < COLS; x++) plate += `<ellipse cx="${x * S + S / 2}" cy="${ROWS * S + 6}" rx="11" ry="4.5" fill="#4fbf78" stroke="rgba(0,0,0,.3)"/>`;
+    $('sb-svg').setAttribute('viewBox', `0 -8 ${COLS * S} ${ROWS * S + 22}`);
+    $('sb-svg').innerHTML = `${DEFS}<rect x="0" y="-8" width="${COLS * S}" height="${ROWS * S + 8}" fill="url(#sb-sky)"/>
+      <g stroke="#cfe3f0" stroke-width="1" opacity=".7">${grid}</g>
+      <rect x="0" y="${ROWS * S}" width="${COLS * S}" height="14" fill="#3fa564"/>${plate}
+      ${bricks().map(brickSvg).join('')}`;
     $('sb-count').textContent = bricks().length ? `🧱 ${bricks().length} לְבֵנִים. אֶפְשָׁר לִבְנוֹת הַכֹּל!` : 'לַחֲצִי עַל הַלּוּחַ כְּדֵי לְהַנִּיחַ לְבֵנָה.';
   }
 

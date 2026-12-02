@@ -1,5 +1,5 @@
 // Menu worker. It only serves the menu's own files; every game has its own worker (dino/, wordlings/).
-const CACHE = 'menu-v2';
+const CACHE = 'menu-v3';
 const ASSETS = [
   './',
   './index.html',

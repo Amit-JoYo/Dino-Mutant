@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02: Nicer graphics
+
+### Changed
+- **Brick Lab** (`brick-lab-v4`): bricks are moulded (light top, dark bottom, shiny studs) in the sandbox and on the creatures; the sandbox has a sky and a green baseplate; creatures have a ground shadow, bigger eyes and a smile; order cards have coloured brick-shaped icon tiles; a studded background and a studded edge under the header; glossy buttons and cards; the water tank has waves, bubbles and a glass shine; finishing an order throws confetti.
+- **Games menu** (`menu-v3`): a row of bricks on top, glossy cards with an icon tile and an arrow, a studded background.
+- **Dino Mutant lab** (`dino-app-v45`): the 19 puzzle chips are grouped under 🔢 חשבון, 📏 מספרים, 📖 עברית and 🔓 מחצית שנייה (when unlocked).
+
 ## 2026-12-02: Maths, Hebrew, mission, spelling, story questions, more Brick Lab
 
 ### Added (Dino Mutant, `dino-app-v44`)

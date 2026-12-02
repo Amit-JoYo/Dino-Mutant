@@ -7,13 +7,13 @@
   const $ = BL.$;
 
   const KINDS = {
-    shapes: { ico: '📐', title: 'צוּרוֹת וּפִנּוֹת', desc: 'סוֹפְרִים צְלָעוֹת וּפִנּוֹת, וּבוֹנִים צוּרוֹת עַל הַלּוּחַ' },
-    float: { ico: '🌊', title: 'צָף אוֹ שׁוֹקֵעַ?', desc: 'מְנַחֲשִׁים, מַפִּילִים לַמַּיִם וְרוֹאִים מָה קוֹרֶה' },
-    clock: { ico: '🕒', title: 'מָה הַשָּׁעָה?', desc: 'קוֹרְאִים שָׁעוֹן: שָׁעָה שְׁלֵמָה וְחֲצִי שָׁעָה' },
-    graph: { ico: '📊', title: 'גְּרָף לְבֵנִים', desc: 'קוֹרְאִים גְּרָף עַמּוּדִים וּמַשְׁווֹת' },
-    measure: { ico: '📏', title: 'מוֹדְדִים בְּסֶנְטִימֶטְרִים', desc: 'מוֹדְדִים לְבֵנִים עִם סַרְגֵּל' },
-    light: { ico: '🔦', title: 'אוֹר וְצֵל', desc: 'מַזִּיזִים מְנוֹרָה וְרוֹאִים אֶת הַצֵּל גָּדֵל וְקָטֵן' },
-    states: { ico: '🧊', title: 'מוּצָק, נוֹזֵל אוֹ גַּז?', desc: 'מְמַיְּנִים חֳמָרִים וּמְחַמְּמִים אֶת הַקֶּרַח' },
+    shapes: { ico: '📐', color: '#2f7de1', title: 'צוּרוֹת וּפִנּוֹת', desc: 'סוֹפְרִים צְלָעוֹת וּפִנּוֹת, וּבוֹנִים צוּרוֹת עַל הַלּוּחַ' },
+    float: { ico: '🌊', color: '#1fb5c9', title: 'צָף אוֹ שׁוֹקֵעַ?', desc: 'מְנַחֲשִׁים, מַפִּילִים לַמַּיִם וְרוֹאִים מָה קוֹרֶה' },
+    clock: { ico: '🕒', color: '#8f5be8', title: 'מָה הַשָּׁעָה?', desc: 'קוֹרְאִים שָׁעוֹן: שָׁעָה שְׁלֵמָה וְחֲצִי שָׁעָה' },
+    graph: { ico: '📊', color: '#3fa564', title: 'גְּרָף לְבֵנִים', desc: 'קוֹרְאִים גְּרָף עַמּוּדִים וּמַשְׁווֹת' },
+    measure: { ico: '📏', color: '#ff9a3d', title: 'מוֹדְדִים בְּסֶנְטִימֶטְרִים', desc: 'מוֹדְדִים לְבֵנִים עִם סַרְגֵּל' },
+    light: { ico: '🔦', color: '#e0a800', title: 'אוֹר וְצֵל', desc: 'מַזִּיזִים מְנוֹרָה וְרוֹאִים אֶת הַצֵּל גָּדֵל וְקָטֵן' },
+    states: { ico: '🧊', color: '#e4572e', title: 'מוּצָק, נוֹזֵל אוֹ גַּז?', desc: 'מְמַיְּנִים חֳמָרִים וּמְחַמְּמִים אֶת הַקֶּרַח' },
   };
   const TASKS = 3;
 
@@ -276,7 +276,8 @@
         <div class="prompt">${prompt} <button class="btn small ghost" id="btn-say">🔊</button></div>
         <div class="tank" id="tank">
           <div class="obj" id="obj">${obj.e}</div>
-          <div class="water"></div>
+          <div class="water"><i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i></div>
+          <div class="glass-shine"></div>
         </div>
         <div class="choices two" id="pred">
           <button class="choice" data-f="1">🛟 צָף</button>
@@ -549,7 +550,7 @@
       $('order-list').innerHTML = Object.keys(KINDS).map((k) => {
         const o = KINDS[k];
         const n = BL.state.done[k] || 0;
-        return `<button class="order-card" data-kind="${k}"><span class="oc-ico">${o.ico}</span><span class="oc-txt"><b>${o.title}</b><small>${o.desc}</small></span><span class="oc-n">${n ? `✅ ${n}` : ''}</span></button>`;
+        return `<button class="order-card" data-kind="${k}" style="--c:${o.color}"><span class="oc-ico">${o.ico}</span><span class="oc-txt"><b>${o.title}</b><small>${o.desc}</small></span><span class="oc-n">${n ? `✅ ${n}` : ''}</span></button>`;
       }).join('');
     },
 

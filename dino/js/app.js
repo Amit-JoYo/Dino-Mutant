@@ -310,9 +310,24 @@
     renderKindChips() {
       const kinds = global.Puzzles.visibleKinds();
       if (!kinds.some((k) => k.id === App._labKind) && App._labKind !== 'mix') App._labKind = 'mix';
-      $('kind-chips').innerHTML = kinds.map(
-        (k) => `<button class="chip${k.id === App._labKind ? ' on' : ''}" data-kind="${k.id}">${k.label}</button>`
-      ).join('');
+      const GROUPS = [
+        ['🔢 חֶשְׁבּוֹן', ['bridge', 'add100', 'sub100', 'missing', 'story', 'story2']],
+        ['📏 מִסְפָּרִים', ['tens', 'compare', 'evenodd', 'numberline', 'skip']],
+        ['📖 עִבְרִית', ['words', 'grammar', 'homophone', 'unvocal', 'order']],
+        ['🔓 מַחֲצִית שְׁנִיָּה', ['mul', 'hund']],
+      ];
+      const chip = (k) => `<button class="chip${k.id === App._labKind ? ' on' : ''}" data-kind="${k.id}">${k.label}</button>`;
+      const byId = (id) => kinds.find((k) => k.id === id);
+      const shown = new Set(['mix']);
+      let html = `<div class="chip-group">${chip(byId('mix'))}</div>`;
+      GROUPS.forEach(([title, ids]) => {
+        const items = ids.map(byId).filter(Boolean);
+        items.forEach((k) => shown.add(k.id));
+        if (items.length) html += `<div class="chip-group"><small>${title}</small>${items.map(chip).join('')}</div>`;
+      });
+      const rest = kinds.filter((k) => !shown.has(k.id));
+      if (rest.length) html += `<div class="chip-group">${rest.map(chip).join('')}</div>`;
+      $('kind-chips').innerHTML = html;
     },
 
     mountLabPuzzle() {

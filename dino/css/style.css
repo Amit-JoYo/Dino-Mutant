@@ -670,6 +670,8 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 }
 
 /* Parent statistics */
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.chip-group small { width: 100%; color: var(--muted); font-weight: 700; font-size: .85rem; }
 .mission { text-align: center; font-weight: 700; color: var(--green-d); background: #e1f6e8; border-radius: 14px; padding: 10px; margin-bottom: 10px; }
 .mission-btn { margin-bottom: 10px; background: #ff9a3d; box-shadow: 0 4px 0 #c06a12; }
 .nl-svg { display: block; width: 100%; max-width: 340px; margin: 4px auto; }
