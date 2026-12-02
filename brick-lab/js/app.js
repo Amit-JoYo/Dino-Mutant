@@ -118,7 +118,11 @@
       else lines.push('🔩 עוֹד 10 בְּרָגִים לַמִּפְעָל (הַפְּרוֹיֶקְט כְּבָר מוּכָן לְהַרְכָּבָה)');
       BL.save();
       if (after.colors > before.colors) lines.push(`🎨 צֶבַע חָדָשׁ: ${COLORS[after.colors - 1][1]}`);
-      if (after.pieces > before.pieces) lines.push(`🧱 לְבֵנָה חֲדָשָׁה בָּאֲרַגֵּז: ${PIECES[after.pieces - 1][0]}×${PIECES[after.pieces - 1][1]}`);
+      if (global.Sandbox3D && global.Sandbox3D.active) {
+        const n1 = global.Sandbox3D.partsUnlocked(BL.state.orders);
+        const n0 = global.Sandbox3D.partsUnlocked(BL.state.orders - 1);
+        if (n1 > n0) lines.push(`🧱 חֲלָקִים חֲדָשִׁים בָּאֲרַגֵּז: ${Array.from({ length: n1 - n0 }, (_, k) => global.Sandbox3D.partName(n0 + k)).join(', ')}`);
+      } else if (after.pieces > before.pieces) lines.push(`🧱 לְבֵנָה חֲדָשָׁה בָּאֲרַגֵּז: ${PIECES[after.pieces - 1][0]}×${PIECES[after.pieces - 1][1]}`);
       let pet = '';
       if (after.pets > before.pets) {
         lines.push('🐾 יְצוּר לְבֵנִים חָדָשׁ!');

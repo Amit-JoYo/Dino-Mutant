@@ -5,6 +5,7 @@ export {
   Scene, PerspectiveCamera, WebGLRenderer, Color, HemisphereLight, DirectionalLight, AmbientLight,
   Mesh, Group, BoxGeometry, CylinderGeometry, PlaneGeometry, EdgesGeometry,
   MeshStandardMaterial, MeshBasicMaterial, LineBasicMaterial, ShadowMaterial, LineSegments,
-  Raycaster, Vector2, Vector3, InstancedMesh, Matrix4, PCFSoftShadowMap, SRGBColorSpace,
+  Shape, ExtrudeGeometry, Raycaster, Vector2, Vector3, InstancedMesh, Matrix4, PCFSoftShadowMap, SRGBColorSpace,
 } from 'three';
 export { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+

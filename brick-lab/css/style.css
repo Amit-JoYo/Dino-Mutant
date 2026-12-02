@@ -153,6 +153,14 @@ body {
 
 .sb-wrap { border-color: #5b4a3a; box-shadow: 0 6px 0 #4a3c2e, 0 12px 20px rgba(60, 40, 20, .22); }
 .sb-wrap { max-width: 440px; }
+.sb-cats { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; justify-content: center; flex-wrap: wrap; }
+.sb-cats .cat { font: inherit; border: 2px solid #f0d4b8; background: #fffaf4; border-radius: 12px; padding: 4px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); min-width: 56px; }
+.sb-cats .cat span { font-size: 1.3rem; }
+.sb-cats .cat small { font-size: .7rem; }
+.sb-cats .cat.on { border-color: #2f7de1; background: #e6f0ff; font-weight: 700; }
+.pc small { display: block; font-size: .7rem; color: var(--muted); text-align: center; margin-top: 2px; white-space: nowrap; }
+.pc .pc-emoji { display: block; font-size: 1.6rem; line-height: 1.2; text-align: center; min-width: 34px; }
+.pc { min-width: 54px; }
 .sb-wrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; touch-action: none; cursor: crosshair; }
 .sb-pal .pc, .sw { box-shadow: 0 3px 0 #e8d3bb; }
 

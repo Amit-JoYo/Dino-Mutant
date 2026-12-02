@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02: Brick Lab 3D: bigger boards and a full parts catalog
+
+### Added
+- **36 parts in 7 groups** (`js/parts3d.js`): 🧱 bricks (1×1 up to 2×8), 🟦 plates (a third of a brick high, 1×1 up to 6×6), ⬜ tiles (smooth top), 🏠 slopes, roofs and a 4-wide arch, ⚪ round brick, round plate, big 2×2 circle and cone, 🪟 a window (glass) and a door (with a knob), and 🌳 extras: wheel, tree, street lamp (glows) and flag. Plates are 1 unit high and bricks 3, so a brick is exactly three plates and the heights stack like the real thing. Every part has studs where the real one would.
+- **Bigger baseplate**: 📐 cycles 8×8, 16×16 (the new default), 24×24 and 32×32 studs; it refuses to shrink while parts are outside the smaller board. 🎨 changes the ground: grass, road, water, sand or white. The camera, light and shadows follow the board size, and the view cannot wander off the board.
+- **Rotate** in quarter turns (0°, 90°, 180°, 270°) for every part. A part drops until it rests on the highest thing under any of its studs; removing a part makes what was on top settle. Up to 22 bricks high. The preview ghost shows the part (with its studs) under the mouse.
+- **Unlocking**: she starts with 8 parts and each finished order opens 2 more (in the order listed in `ORDER`); the reward screen names them. Colours still unlock one per order.
+- Studs are drawn as one instanced mesh per colour, so large builds stay fast. `three-lite` now also includes shapes and extrusion (586 KB).
+- Older 3D saves (plain boxes) are converted to the new parts; the old flat board remains as a fallback when WebGL is missing. Cache `brick-lab-v10`.
+- Fixed: the hidden flat board still took up space above the 3D board.
+
 ## 2026-12-02: Brick Lab: real 3D bricks, and she chooses what the factory builds
 
 ### Added
