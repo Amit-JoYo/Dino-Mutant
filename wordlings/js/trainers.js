@@ -22,7 +22,7 @@
      mon, stage: their creature; hp: how many hits it takes. */
   const trainer = (id, map, x, y, dir, sight, badge, zone, mon, stage, hp, reward, emoji, name, he, shirt, hair, hat, quirkEn, quirkHe) => ({
     id, map, x, y, dir, sight, badge, zone, mon, stage, hp, reward, emoji, name, he, look: look(shirt, hair, hat),
-    pre: [`Hi! I am ${name}. ${quirkEn} Let's have a friendly duel!`, `שָׁלוֹם! אֲנִי ${he}. ${quirkHe} בּוֹאִי נַעֲשֶׂה דּוּאֶל יְדִידוּתִי!`],
+    pre: [`Hi! I am ${name}. ${quirkEn} Let's have a friendly duel!`, `שָׁלוֹם! אֲנִי ${he}. ${quirkHe} בּוֹאִי נַעֲשֶׂה קְרָב יְדִידוּתִי!`],
     lose: LOSE,
   });
 
@@ -33,7 +33,7 @@
     trainer('cora', 'bakery2', 9, 2, 'left', 3, 'bakery', 'kitchen2', 'donno', 2, 6, 9, '👧', 'Candy Cora', 'קוֹרָה הַמְּתוּקָה', '#ff9ec4', '#6b3a1a', '#ff9ec4', 'I only eat sweet things.', 'אֲנִי אוֹכֶלֶת רַק דְּבָרִים מְתוּקִים.'),
     trainer('chloe', 'bakery3', 6, 2, 'right', 4, 'bakery', 'kitchen3', 'chefo', 3, 8, 14, '👩‍🍳', 'Chef Chloe', 'הַשֵּׁפִית קְלוֹאֵי', '#ffffff', '#2a2a2a', '#ffffff', 'I am the best chef in town!', 'אֲנִי הַשֵּׁפִית הֲכִי טוֹבָה בָּעִיר!'),
     trainer('pia', 'house', 9, 9, 'left', 4, 'house', 'home', 'pillo', 1, 4, 6, '🧒', 'Pajama Pia', 'פִּיָּה בַּפִּיגָ׳מָה', '#8fb4ff', '#c0392b', null, 'I am still in my pajamas.', 'אֲנִי עֲדַיִן בַּפִּיגָ׳מָה.'),
-    trainer('gus', 'house2', 9, 2, 'left', 3, 'house', 'home2', 'kitey', 2, 6, 9, '👦', 'Gamer Gus', 'גּוּס הַגֵּיימֶר', '#47a86a', '#2a2a2a', '#2e86de', 'I love to play all day.', 'אֲנִי אוֹהֵב לְשַׂחֵק כָּל הַיּוֹם.'),
+    trainer('gus', 'house2', 9, 2, 'left', 3, 'house', 'home2', 'kitey', 2, 6, 9, '👦', 'Gamer Gus', 'גּוּס הַשַּׂחְקָן', '#47a86a', '#2a2a2a', '#2e86de', 'I love to play all day.', 'אֲנִי אוֹהֵב לְשַׂחֵק כָּל הַיּוֹם.'),
     trainer('sid', 'house3', 6, 2, 'right', 4, 'house', 'home3', 'bubbo', 3, 8, 14, '🧛', 'Spooky Sid', 'סִיד הַמַּפְחִיד', '#4a35a8', '#1a1a1a', null, 'Boo! Did I scare you?', 'בּוּ! הִפְחַדְתִּי אוֹתָךְ?'),
     trainer('pete', 'shop', 9, 6, 'left', 4, 'shop', 'colours', 'rainbo', 1, 4, 6, '🧑‍🎨', 'Painter Pete', 'פִּיט הַצַּיָּר', '#e5484d', '#5a3a22', '#8f6bff', 'I paint with every colour.', 'אֲנִי מְצַיֵּר בְּכָל הַצְּבָעִים.'),
     trainer('shay', 'shop2', 9, 2, 'left', 3, 'shop', 'colours2', 'shapo', 2, 6, 9, '🧑‍🔧', 'Shape Shay', 'שֵׁי הַצּוּרוֹת', '#2e86de', '#8a4b22', null, 'I see shapes everywhere!', 'אֲנִי רוֹאֶה צוּרוֹת בְּכָל מָקוֹם!'),
@@ -90,7 +90,7 @@
       return;
     }
     const again = won(id);
-    const lines = again ? ['Do you want a rematch? It is just for fun!', 'רוֹצָה רֶמַץ׳? זֶה רַק בִּשְׁבִיל הַכֵּיף!'] : t.pre;
+    const lines = again ? ['Do you want a rematch? It is just for fun!', 'רוֹצָה עוֹד קְרָב? זֶה רַק בִּשְׁבִיל הַכֵּיף!'] : t.pre;
     const buddy = global.Game.state().buddy;
     const firstReady = fighters.find((f) => !f.fainted).id;
     let pick = fighters.some((f) => f.id === buddy && !f.fainted) ? buddy : firstReady;
@@ -100,7 +100,7 @@
       return `<b dir="ltr">${esc(f.name)}</b> · ${3 + f.stage * 2} ❤️ · ⚔️ ${f.stage}`;
     };
     dialog(t, lines, `<div class="pick-row" id="pick-row">${chips()}</div><p class="pick-info" id="pick-info">${stats()}</p>`, [
-      { label: '⚔️ בּוֹאוּ נִלָּחֵם!', cls: 'big', fn: () => { closeModal(); global.Game.startBattle(t, pick); } },
+      { label: '⚔️ יוֹצְאִים לַקְּרָב!', cls: 'big', fn: () => { closeModal(); global.Game.startBattle(t, pick); } },
       { label: 'לֹא עַכְשָׁיו', cls: 'ghost', fn: bail },
     ]);
     $('pick-row').onclick = (e) => {

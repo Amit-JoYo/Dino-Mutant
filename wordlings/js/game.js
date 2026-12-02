@@ -62,7 +62,7 @@
 
   function face(w) {
     if (w.colour) return `<span class="face-swatch" style="background:${w.colour}"></span>`;
-    if (w.num) return `<span class="face-num"><b>${w.num}</b><i>${'●'.repeat(w.num)}</i></span>`;
+    if (w.num) return `<span class="face-num"><b>${w.num}</b>${w.num <= 12 ? `<i>${'●'.repeat(w.num)}</i>` : ''}</span>`;
     return `<span class="face-pic">${w.pic}</span>`;
   }
 
@@ -129,14 +129,20 @@
   function distractors(zone, w) {
     const same = zone.words.filter((x) => x.id !== w.id && x.kind === w.kind);
     const pool = same.length >= 2 ? same : zone.words.filter((x) => x.id !== w.id);
-    if (!w.tags) return shuffle(pool).slice(0, 2);
-    const out = [];
-    w.tags.forEach((t, i) => {
-      const hit = shuffle(pool.filter((x) => x.tags && x.tags[i] === t && !out.includes(x) && x.tags[1 - i] !== w.tags[1 - i]));
-      if (hit[0]) out.push(hit[0]);
-    });
-    shuffle(pool).forEach((x) => { if (out.length < 2 && !out.includes(x)) out.push(x); });
-    return out.slice(0, 2);
+    if (w.tags) {
+      const out = [];
+      w.tags.forEach((t, i) => {
+        const hit = shuffle(pool.filter((x) => x.tags && x.tags[i] === t && !out.includes(x) && x.tags[1 - i] !== w.tags[1 - i]));
+        if (hit[0]) out.push(hit[0]);
+      });
+      shuffle(pool).forEach((x) => { if (out.length < 2 && !out.includes(x)) out.push(x); });
+      return out.slice(0, 2);
+    }
+    // one wrong answer from the same group (a tiger next to a lion), the other from anywhere
+    const near = w.cat ? shuffle(pool.filter((x) => x.cat === w.cat)) : [];
+    const first = near[0];
+    const rest = shuffle(pool.filter((x) => x !== first));
+    return (first ? [first] : []).concat(rest).slice(0, 2);
   }
 
   function nextQuestion() {
@@ -146,8 +152,9 @@
     const type = wordState(w.id).box >= 2 && Math.random() < 0.4 ? 'he' : 'pic';
     const prompt = enc.zone.prompts[enc.tpl[enc.qn++ % enc.tpl.length]];
     const others = distractors(enc.zone, w);
-    // upstairs words are asked as a little question ("What do we use to eat soup?") instead of by name
-    const spoken = type === 'he' ? w.w : w.clue ? pick(w.clue) : prompt(w);
+    // upstairs words are asked as a little question ("What do we use to eat soup?") instead of by name; on the ground floor now and then
+    const riddle = w.clue && (w.always || /3$/.test(enc.zone.id) || Math.random() < 0.5);
+    const spoken = type === 'he' ? w.w : riddle ? pick(w.clue) : prompt(w);
     enc.q = { w, type, options: shuffle([w].concat(others)), spoken };
     enc.missed = false;
     enc.busy = false;
@@ -370,7 +377,7 @@
     const another = fighters().some((f) => !f.fainted);
     $('result').innerHTML = `<h2 dir="ltr">${esc(nm)} is too tired!</h2>
       <p>😵 ${esc(nm)} נִרְדַּם מֵעֵיפוּת. צָרִיךְ לָקַחַת אוֹתוֹ לְבֵית הַחוֹלִים 🏥</p>
-      <p class="muted">${another ? 'אֶפְשָׁר לְנַסּוֹת שׁוּב עִם חָבֵר אַחֵר.' : 'כָּל הַחֲבֵרִים עֲיֵפִים. הַאָחוֹת תַּעֲזֹר לָהֶם!'}</p>
+      <p class="muted">${another ? 'אֶפְשָׁר לְנַסּוֹת שׁוּב עִם חָבֵר אַחֵר.' : 'כָּל הַחֲבֵרִים עֲיֵפִים. הָאָחוֹת תַּעֲזֹר לָהֶם!'}</p>
       <div class="row">${another ? '<button class="btn big" id="btn-again">🔁 עִם חָבֵר אַחֵר</button>' : ''}<button class="btn ${another ? 'ghost' : 'big'}" id="btn-home">🚶 לַמַּפָּה</button></div>`;
     $('result').hidden = false;
     S.sayAll([{ text: `${nm} is too tired. Let's go to the hospital!`, lang: 'en' }, { text: 'צָרִיךְ לָלֶכֶת לְבֵית הַחוֹלִים!', lang: 'he' }]);

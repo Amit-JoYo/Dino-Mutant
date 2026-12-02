@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
 
-  const n = (w, he, pic, say) => ({ w, he, pic, say: say || `a ${w}`, kind: 'noun' });
+  const n = (w, he, pic, say) => ({ w, he, pic, say: say || `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`, kind: 'noun' });
   const the = (w, he, pic) => n(w, he, pic, `the ${w}`);
   const some = (w, he, pic) => n(w, he, pic, `some ${w}`);
   const col = (w, he, colour) => ({ w, he, colour, say: w, kind: 'colour' });
@@ -13,6 +13,11 @@
   // upstairs: a word can carry questions (clue) instead of being asked for by name, or tags that pick look-alike wrong answers
   const ask = (w, ...clue) => Object.assign(w, { clue });
   const shape = (w, he, pic, colour, form) => ({ w, he, pic, say: `the ${w}`, kind: 'noun', tags: [colour, form] });
+  // an action or a feeling is always asked as a little question ("Who is running?"), never by name
+  const act = (w, he, pic, ...clue) => ({ w, he, pic, say: w, kind: 'action', clue, always: true });
+  const feel = (w, he, pic, ...clue) => ({ w, he, pic, say: w, kind: 'feeling', clue, always: true });
+  // words that belong together get the same cat, and the wrong answers are taken from it
+  const g = (cat, ...list) => list.map((w) => Object.assign(w, { cat }));
 
   const ZONES = [
     {
@@ -57,7 +62,7 @@
         n('doctor', 'רוֹפֵא', '🧑‍⚕️'), n('nurse', 'אָחוֹת', '👩‍⚕️'), n('bandage', 'תַּחְבּוֹשֶׁת', '🩹'), some('medicine', 'תְּרוּפָה', '💊'),
         n('thermometer', 'מַדְחוֹם', '🌡️'), n('stethoscope', 'סְטֶתוֹסְקוֹפּ', '🩺'), n('ambulance', 'אַמְבּוּלַנְס', '🚑', 'an ambulance'), the('heart', 'לֵב', '❤️'),
         the('tooth', 'שֵׁן', '🦷'), the('bone', 'עֶצֶם', '🦴'), the('eye', 'עַיִן', '👁️'), the('nose', 'אַף', '👃'),
-        the('mouth', 'פֶּה', '👄'), the('hand', 'יָד', '✋'), the('foot', 'רֶגֶל', '🦶'), the('brain', 'מוֹחַ', '🧠'),
+        the('mouth', 'פֶּה', '👄'), the('hand', 'יָד', '✋'), the('foot', 'כַּף רֶגֶל', '🦶'), the('brain', 'מוֹחַ', '🧠'),
       ],
     },
     {
@@ -291,5 +296,46 @@
 
   ZONES.forEach((z) => z.words.forEach((w) => { w.id = `${z.id}:${w.w}`; w.zone = z.id; }));
 
-  global.Words = { ZONES, byId: Object.fromEntries(ZONES.flatMap((z) => z.words.map((w) => [w.id, w]))) };
+  const byId = Object.fromEntries(ZONES.flatMap((z) => z.words.map((w) => [w.id, w])));
+  const zoneOf = (zid) => {
+    const z = ZONES.find((x) => x.id === zid);
+    if (!z) throw new Error(`no zone ${zid}`);
+    return z;
+  };
+  const wordOf = (zid, name) => {
+    const w = zoneOf(zid).words.find((x) => x.w === name);
+    if (!w) throw new Error(`no word ${name} in ${zid}`);
+    return w;
+  };
+
+  /* words-more.js uses these to grow the places */
+  const tools = {
+    n, the, some, col, num, ask, shape, act, feel, g,
+    /** adds new words to a place */
+    extend(zid, list) {
+      const z = zoneOf(zid);
+      list.forEach((w) => {
+        w.id = `${z.id}:${w.w}`;
+        w.zone = z.id;
+        if (byId[w.id]) throw new Error(`duplicate word ${w.id}`);
+        z.words.push(w);
+        byId[w.id] = w;
+      });
+    },
+    /** puts words that belong together in a group, so a wrong answer is a look-alike of the right one */
+    group(zid, cat, names) {
+      names.forEach((nm) => { wordOf(zid, nm).cat = cat; });
+    },
+    /** more questions for a word that is already there */
+    clue(zid, name, ...clues) {
+      const w = wordOf(zid, name);
+      w.clue = (w.clue || []).concat(clues);
+    },
+    /** more ways to ask for a word in a place */
+    prompts(zid, ...fns) {
+      zoneOf(zid).prompts.push(...fns);
+    },
+  };
+
+  global.Words = { ZONES, byId, tools };
 })(window);

@@ -26,7 +26,8 @@ An English game for a 7-year-old who understands spoken English but can't read i
 | --- | --- |
 | `js/world.js` | The walking world: map generation, pixel tiles, the three floors of each building with their stairs, the walking character and buddy, the people and trainers, gates, signs, encounter triggers |
 | `js/creatures.js` | The 26 creatures as SVG (shapes, ears, tails, crests, and the 3 evolved forms in `FORMS`) |
-| `js/words.js` | Places and words (English, Hebrew with nikud, how it is said in a sentence, picture, and for the upper floors the questions) |
+| `js/words.js` | Places and their first words (English, Hebrew with nikud, how it is said in a sentence, picture, and for the upper floors the questions), plus the helpers |
+| `js/words-more.js` | Many more words for every place (animals, nature, actions, feelings, body, food, clothes, family, vehicles, toys, shapes, numbers to 100), with riddles and look-alike groups |
 | `js/quests.js` | The people, their quests, the order game and the quest tab |
 | `js/trainers.js` | The trainers, the talk before a duel, the badges |
 | `js/audio.js` | English speech from the device's voices and small sound effects |
@@ -34,7 +35,7 @@ An English game for a 7-year-old who understands spoken English but can't read i
 
 ## Adding words
 
-Add a line in `js/words.js`: `n('tree', 'עֵץ', '🌳')` for a picture word (add `'a tree'` as the last argument when the sentence needs a different article), `col(...)` for a colour or `num(...)` for a number. A zone needs at least 3 words of the same kind. Each zone also has a `prompts` list: the question templates (a fight uses a different one for each of its three questions), so add a template there to add another way of asking. On the upper floors wrap the word in `ask(word, 'a question', 'another question')` to have it asked as a question; make sure no other word on the same floor is also a good answer to it.
+Add new words in `js/words-more.js` (the first words of each place are in `js/words.js`): `n('tree', 'עֵץ', '🌳')` for a picture word (the article is added by itself; give `'the tree'` or `'some bread'` as the last argument when the sentence needs another one), `col(...)` for a colour or `num(...)` for a number, `act(...)` for an action and `feel(...)` for a feeling (these two are always asked as a question: "Who is running?"). A place needs at least 3 words of the same kind. Wrap a word in `ask(word, 'a question', 'another question')` to make it a riddle ("Which animal says moo?"): make sure no other word of the same place is also a good answer. On the ground floors a riddle is used about half the time, upstairs on floor 3 always. Put words that look alike in a group with `g('animals', ...)` or `W.group(...)`, so one wrong answer is a look-alike (a tiger next to a lion). Each place also has a `prompts` list: the question templates (a fight uses a different one for each of its three questions); add a template there with `W.prompts(...)` to add another way of asking.
 
 ## Adding a quest or a person
 

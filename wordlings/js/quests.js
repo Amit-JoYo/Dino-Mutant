@@ -41,7 +41,7 @@
       hi: ['Welcome to the playroom! I love toys.', 'בְּרוּכָה הַבָּאָה לְחֶדֶר הַמִּשְׂחָקִים! אֲנִי אוֹהֵב צַעֲצוּעִים.'],
       done: ['Let us play together again soon!', 'בּוֹאִי נְשַׂחֵק יַחַד שׁוּב בְּקָרוֹב!'] },
     { id: 'ada', map: 'house3', x: 3, y: 2, emoji: '🧙‍♀️', name: 'Attic Ada', he: 'עֲדָה מֵעֲלִיַּת הַגָּג', where: 'הַבַּיִת · קוֹמָה 3', look: look('#6a4fd8', '#bdbdd0', '#4a35a8'),
-      hi: ['Shh... this is a quiet old attic, full of secrets.', 'שששש... זוֹ עֲלִיַּת גָּג שְׁקֵטָה וִישָׁנָה, מְלֵאָה סוֹדוֹת.'],
+      hi: ['Shh... this is a quiet old attic, full of secrets.', 'שְׁקֵט... זוֹ עֲלִיַּת גָּג יְשָׁנָה, וְיֵשׁ בָּהּ הַרְבֵּה סוֹדוֹת.'],
       done: ['You found all my secrets. Magic!', 'מָצָאתְּ אֶת כָּל הַסּוֹדוֹת שֶׁלִּי. קֶסֶם!'] },
     { id: 'sam', map: 'shop2', x: 3, y: 2, emoji: '👷', name: 'Shape Sam', he: 'סֶם הַצּוּרוֹת', where: 'חֲנוּת הַקֶּשֶׁת · קוֹמָה 2', look: look('#ffd23f', '#5a3a22', '#2e86de'),
       hi: ['Circles, squares, hearts... I know all the shapes!', 'עִגּוּלִים, רִבּוּעִים, לִבּוֹת... אֲנִי מַכִּיר אֶת כָּל הַצּוּרוֹת!'],
@@ -239,8 +239,8 @@
   function playOrder(npc, q, round) {
     const r = round || 0;
     const zone = global.Words.ZONES.find((z) => z.id === q.zone);
-    // colours and numbers share a place; orders there are only for colours
-    const pool = zone.words.filter((w) => w.kind !== 'number');
+    // orders are for things she can pick up and name: not numbers, actions or feelings
+    const pool = zone.words.filter((w) => (w.kind === 'noun' || w.kind === 'colour') && w.cat !== 'people');
     const shuf = global.Game.shuffle;
     const targets = shuf(pool).slice(0, q.items);
     const rest = shuf(pool.filter((w) => !targets.includes(w))).slice(0, 6 - q.items);

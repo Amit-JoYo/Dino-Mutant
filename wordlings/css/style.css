@@ -29,6 +29,7 @@ main { max-width: 560px; margin: 0 auto; padding: 12px; }
 .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: .5px; direction: ltr; }
 .hud { display: flex; gap: 8px; }
 .chip { background: rgba(255,255,255,.2); border-radius: 99px; padding: 4px 12px; font-weight: 700; direction: ltr; }
+a.chip { color: inherit; text-decoration: none; }
 
 .card { background: var(--card); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(60, 40, 140, .12); }
 .btn { font: inherit; font-weight: 700; color: #fff; background: var(--pu); border: 0; border-radius: 16px; padding: 12px 18px; min-height: 48px; cursor: pointer; box-shadow: 0 4px 0 var(--pu-d); }

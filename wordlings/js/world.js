@@ -53,7 +53,7 @@
     },
     bakery: {
       zone: 'kitchen',
-      up: { to: 'bakery2', need: { zone: 'kitchen', n: 12 } },
+      up: { to: 'bakery2', need: { zone: 'kitchen', n: 20 } },
       rows: [
         '############',
         '#CKCSCU.CFC#',
@@ -71,7 +71,7 @@
     bakery2: {
       zone: 'kitchen2',
       down: 'bakery',
-      up: { to: 'bakery3', need: { zone: 'kitchen2', n: 10 } },
+      up: { to: 'bakery3', need: { zone: 'kitchen2', n: 14 } },
       rows: [
         '############',
         '#CCCCCD..CU#',
@@ -105,7 +105,7 @@
     },
     house: {
       zone: 'home',
-      up: { to: 'house2', need: { zone: 'home', n: 12 } },
+      up: { to: 'house2', need: { zone: 'home', n: 20 } },
       rows: [
         '############',
         '#HHHHLVUHH.#',
@@ -123,7 +123,7 @@
     house2: {
       zone: 'home2',
       down: 'house',
-      up: { to: 'house3', need: { zone: 'home2', n: 10 } },
+      up: { to: 'house3', need: { zone: 'home2', n: 14 } },
       rows: [
         '############',
         '#HHHHVLDHHU#',
@@ -157,7 +157,7 @@
     },
     shop: {
       zone: 'colours',
-      up: { to: 'shop2', need: { zone: 'colours', n: 12 } },
+      up: { to: 'shop2', need: { zone: 'colours', n: 20 } },
       rows: [
         '############',
         '#HHHHHHUHHH#',
@@ -175,7 +175,7 @@
     shop2: {
       zone: 'colours2',
       down: 'shop',
-      up: { to: 'shop3', need: { zone: 'colours2', n: 10 } },
+      up: { to: 'shop3', need: { zone: 'colours2', n: 12 } },
       rows: [
         '############',
         '#HHHHHHDHHU#',
