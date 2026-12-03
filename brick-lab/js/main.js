@@ -25,6 +25,8 @@
       document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
       if (name === 'orders') global.Orders.renderList();
       if (name !== 'sandbox' && global.Sandbox3D) global.Sandbox3D.leave();
+      if (name !== 'closet' && global.Closet) global.Closet.leave();
+      if (name === 'closet' && global.Closet) global.Closet.enter();
       if (name === 'sandbox') BLMain.board.enter();
       if (name === 'factory') global.Factory.enter();
       if (name === 'pets') renderPets();
@@ -38,6 +40,8 @@
       if (e.target.closest('[data-close]') || e.target.id === 'modal') BL.closeModal();
     });
     global.Orders.init();
+    if (global.Outfit) global.Outfit.ensure();
+    if (global.Closet) global.Closet.init();
     global.Factory.init();
     global.Project.init();
     global.BLStats.init();

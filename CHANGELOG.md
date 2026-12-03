@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03: Brick Lab closet: dress the minifigure with studs
+
+### Added
+- **🎽 Closet tab** (`js/closet3d.js`, `js/outfit.js`, `js/figure3d.js`): a 3D stage where her minifigure turns slowly (drag to spin it) and waves, with 7 groups: 🧑 skin colour (7, all free), 🎩 hats and hair (11: baseball cap, short hair, ponytail, bunny ears, chef hat, hard hat, cowboy hat, top hat, wizard hat, crown), 😀 faces (6: smile, wink, grin, surprised, sunglasses, moustache), 👕 shirt colour (12), ✨ shirt print (stripes, buttons, pocket, belt, star), 👖 trousers (10 colours) and 🎒 back items (backpack, cape, wings, jetpack). About 70 items, from free to 50 studs.
+- **Try before you buy:** tapping something she owns wears it at once; tapping something she does not own only tries it on, and the 🛒 button buys everything she is trying on (it says how many studs are missing when she cannot afford it yet). Leaving the closet drops unbought try-ons.
+- **The same studs (🔩) as the factory:** one purse for all of Brick Lab (`BL.factory().studs`, with `BL.getStuds/addStuds/spendStuds`), shown in the header. New ways to earn: **+5 for every finished order**, **+2 for every apple** shaken from a tree in play mode, plus the existing deliveries and finished projects. A one-time gift of 25 studs so the first purchase is quick.
+- **The outfit shows everywhere:** play mode now uses the shared figure builder (`makeFigure`), so the minifigure wears what she chose in third person, and in first person the hands match her sleeve and skin colour.
+- Cache `brick-lab-v13`.
+
 ## 2026-12-03: Bigger boards and first-person hands
 
 ### Added

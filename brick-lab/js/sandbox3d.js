@@ -437,7 +437,7 @@ function init() {
   play = createPlay({
     T, scene, camera, renderer, controls, canvas, hemi, sun, $,
     PH, N: () => N, parts: bricks, groups: () => partGroups, partOf, footprint,
-    toast: BL.toast, setLampGlow, shadowAround, shirtColor: () => BL.COLORS[sel.c][0],
+    toast: BL.toast, setLampGlow, shadowAround, outfit: () => window.Outfit.resolve(), earn: (n) => BL.addStuds(n),
     onStop() {
       $('screen-sandbox').classList.remove('playing');
       $('play-ui').hidden = true;

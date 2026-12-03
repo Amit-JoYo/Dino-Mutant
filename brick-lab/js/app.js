@@ -13,6 +13,7 @@
   ];
   const PIECES = [[1, 1], [1, 2], [2, 2], [2, 4], [1, 4], [3, 2]]; // [width, height] in studs
   const PETS_EVERY = 3; // a new creature after this many finished orders
+  const ORDER_STUDS = 5; // studs for every finished order
   const MAX_PETS = 6;
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -101,7 +102,18 @@
 
     refreshHud() {
       $('hud-orders').textContent = BL.state.orders;
+      if ($('hud-studs')) $('hud-studs').textContent = BL.getStuds();
     },
+
+    /* One purse for all of Brick Lab: the factory's studs (🔩). Orders, apples, deliveries and finished projects add to it; the factory shop and the closet spend it. */
+    factory() {
+      const s = BL.state;
+      if (!s.factory) s.factory = { studs: 0, bricks: 0, products: {}, stations: [{ t: 'press', w: -1, l: 0 }, { t: 'build', w: -1, l: 0 }], order: null, made: 0, delivered: 0 };
+      return s.factory;
+    },
+    getStuds: () => BL.factory().studs,
+    addStuds(n) { BL.factory().studs += n; BL.save(); BL.refreshHud(); },
+    spendStuds(n) { BL.factory().studs = Math.max(0, BL.factory().studs - n); BL.save(); BL.refreshHud(); },
 
     /* A finished order of the given kind: counts it and tells her what it unlocked. */
     completeOrder(kind, onClose) {
@@ -109,9 +121,10 @@
       BL.state.orders++;
       BL.state.done[kind] = (BL.state.done[kind] || 0) + 1;
       const after = BL.unlocks();
+      BL.factory().studs += ORDER_STUDS;
       BL.save();
       BL.refreshHud();
-      const lines = [];
+      const lines = [`🔩 +${ORDER_STUDS} בְּרָגִים`];
       const carPart = global.Project ? global.Project.earn() : null;
       if (carPart && carPart.generic) lines.push('🧩 חֵלֶק חָדָשׁ מְחַכֶּה בַּמִּפְעָל. בַּחֲרִי מָה לִבְנוֹת!');
       else if (carPart) lines.push(`🔧 חֵלֶק חָדָשׁ לַפְּרוֹיֶקְט: ${carPart.i} ${carPart.n}`);

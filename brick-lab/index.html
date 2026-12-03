@@ -15,6 +15,7 @@
     <div class="brand"><span>🧱</span> מַעְבַּדַּת הַלְּבֵנִים</div>
     <div class="hud">
       <button class="chip chip-btn" id="btn-parent" aria-label="לְמְבוּגָרִים">🔒</button>
+      <span class="chip" title="בְּרָגִים">🔩 <b id="hud-studs">0</b></span>
       <span class="chip" title="הַזְמָנוֹת שֶׁהִשְׁלַמְתְּ">📋 <b id="hud-orders">0</b></span>
       <a class="chip home" href="../" title="תַּפְרִיט הַמִּשְׂחָקִים" aria-label="תַּפְרִיט הַמִּשְׂחָקִים">🏠</a>
     </div>
@@ -65,6 +66,15 @@
       <div id="fx-box"></div>
     </section>
 
+    <section class="screen" id="screen-closet" hidden>
+      <h2>🎽 הָאָרוֹן</h2>
+      <p class="muted">לוֹחֲצִים עַל בֶּגֶד כְּדֵי לִמְדֹּד. מָה שֶׁשֶּׁלִּי נִלְבַּשׁ מִיָּד, וּמָה שֶׁעוֹד לֹא קָנִיתִי אֶפְשָׁר לִקְנוֹת בִּבְרָגִים 🔩 <b id="cl-studs">0</b>. בְּרָגִים מְקַבְּלִים מֵהַזְמָנוֹת, תַּפּוּחִים בַּעוֹלָם וּמִן הַמִּפְעָל.</p>
+      <div id="cl-stage" class="cl-stage"><canvas id="cl-3d" aria-label="הַדְּמוּת שֶׁלִּי"></canvas></div>
+      <div id="cl-buy" class="cl-buy"></div>
+      <div class="sb-cats" id="cl-cats"></div>
+      <div class="cl-items" id="cl-items"></div>
+    </section>
+
     <section class="screen" id="screen-pets" hidden>
       <h2>🐾 יְצוּרֵי לְבֵנִים</h2>
       <p class="muted" id="pets-note"></p>
@@ -79,6 +89,7 @@
     <button data-tab="orders" class="on"><span>📋</span>הַזְמָנוֹת</button>
     <button data-tab="sandbox"><span>🧱</span>אֲרַגֵּז</button>
     <button data-tab="factory"><span>🏭</span>מִפְעָל</button>
+    <button data-tab="closet"><span>🎽</span>אָרוֹן</button>
     <button data-tab="pets"><span>🐾</span>יְצוּרִים</button>
   </nav>
 
@@ -89,7 +100,9 @@
   <script src="js/orders.js"></script>
   <script src="js/factory.js"></script>
   <script src="js/stats-view.js"></script>
+  <script src="js/outfit.js"></script>
   <script src="js/main.js"></script>
   <script type="module" src="js/sandbox3d.js"></script>
+  <script type="module" src="js/closet3d.js"></script>
 </body>
 </html>

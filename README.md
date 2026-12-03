@@ -26,6 +26,7 @@ No ads, no purchases, no accounts. Progress stays on the device (`localStorage`)
 
 Latest changes, newest first. The full history, with technical details, is in [CHANGELOG.md](CHANGELOG.md).
 
+- **2026-12-03: A closet for the minifigure 🎽.** Dress her minifigure with hats, faces, shirts, trousers, capes and wings, bought with 🔩 studs. Studs come from finished orders, apples in the world, and the factory. Try things on first, then buy.
 - **2026-12-03: Bigger worlds and hands.** Boards up to 96×96 studs, and in first person you now see your hands, which swing when you open a door or shake a tree.
 - **2026-12-03: Walk through your world.** After building, ▶️ lets the minifigure walk around the world she built, in third or first person: jump onto bricks, climb ramps, open doors, shake apples from trees and switch on the night with a lamp. Works with a touch joystick or the keyboard.
 - **2026-12-02: A bigger 3D brick box.** A bigger board (up to 32×32), five grounds, and 36 parts: bricks, plates, tiles, slopes, roofs, an arch, round parts, windows with glass, doors, wheels, trees and lamps, all in four turns. Finished orders open new parts.
@@ -86,7 +87,7 @@ The root is a small games menu; each game is a separate app in its own folder wi
 |---|---|
 | `index.html`, `css/menu.css`, `js/parent.js`, `sw.js`, `manifest.json` | The games menu and the parent screen for all three games |
 | `wordlings/` | Wordlings, the English game |
-| `brick-lab/` | Brick Lab: `js/orders.js` (the orders), `js/sandbox3d.js` (3D brick box, three.js in `vendor/`) with `js/parts3d.js` (the 36 parts) and `js/play3d.js` (walk through the world), `js/sandbox.js` (flat fallback board), `js/factory.js` (machines, workers, customers), `js/project.js` (choose and build a car, rocket, boat or robot), `js/creatures.js`, `js/app.js` (progress, rewards, stats log), `js/stats-view.js` (parent screen), `js/main.js` (screens) |
+| `brick-lab/` | Brick Lab: `js/orders.js` (the orders), `js/sandbox3d.js` (3D brick box, three.js in `vendor/`) with `js/parts3d.js` (the 36 parts), `js/play3d.js` (walk through the world), `js/figure3d.js` (the minifigure), `js/outfit.js` (the closet catalog) and `js/closet3d.js` (the closet screen), `js/sandbox.js` (flat fallback board), `js/factory.js` (machines, workers, customers), `js/project.js` (choose and build a car, rocket, boat or robot), `js/creatures.js`, `js/app.js` (progress, rewards, stats log), `js/stats-view.js` (parent screen), `js/main.js` (screens) |
 | `dino/` | Dino Mutant; every file in the table below is inside this folder |
 | `firestore.rules`, `firebase.json` | Class sharing rules for the Firebase console |
 | `learning-plan.md` | Plan for the learning goals, statistics and the Brick Lab game |

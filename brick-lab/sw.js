@@ -1,4 +1,4 @@
-const CACHE = 'brick-lab-v12';
+const CACHE = 'brick-lab-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,9 @@ const ASSETS = [
   './js/sandbox3d.js',
   './js/parts3d.js',
   './js/play3d.js',
+  './js/figure3d.js',
+  './js/closet3d.js',
+  './js/outfit.js',
   './vendor/three-lite.min.js',
   './js/orders.js',
   './js/project.js',

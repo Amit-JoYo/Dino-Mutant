@@ -2,6 +2,8 @@
    a touch joystick or WASD/arrow keys, jumping, collisions with the bricks (she can step up a plate, jump onto a brick,
    climb ramps, walk through doors) and things to use: doors open, trees give apples, wheels hop, a lamp switches night on. */
 
+import { makeFigure } from './figure3d.js';
+
 const HEIGHT = 2.8; // body height
 const RADIUS = 0.42;
 const STEP = 0.41; // one plate: walked up without jumping
@@ -111,43 +113,6 @@ export function createPlay(ctx) {
     st.x = n / 2; st.z = n - 1.6; st.y = 0;
   }
 
-  /* ---------- the figure ---------- */
-  function makeFigure() {
-    const g = new T.Group();
-    const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5 }, o || {}));
-    const box = (w, h, d, m, x, y, z, parent) => {
-      const mesh = new T.Mesh(new T.BoxGeometry(w, h, d), m);
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      (parent || g).add(mesh);
-      return mesh;
-    };
-    const skin = M(0xffd23f);
-    const legMat = M(0x2f5fb0);
-    const shirt = M(new T.Color(ctx.shirtColor()));
-    const legL = new T.Group(); legL.position.set(-0.2, 1.0, 0); g.add(legL);
-    const legR = new T.Group(); legR.position.set(0.2, 1.0, 0); g.add(legR);
-    box(0.36, 1.0, 0.4, legMat, 0, -0.5, 0, legL);
-    box(0.36, 1.0, 0.4, legMat, 0, -0.5, 0, legR);
-    box(0.84, 0.9, 0.46, shirt, 0, 1.45, 0);
-    const armL = new T.Group(); armL.position.set(-0.55, 1.8, 0); g.add(armL);
-    const armR = new T.Group(); armR.position.set(0.55, 1.8, 0); g.add(armR);
-    box(0.24, 0.85, 0.28, shirt, 0, -0.42, 0, armL);
-    box(0.24, 0.85, 0.28, shirt, 0, -0.42, 0, armR);
-    box(0.2, 0.2, 0.22, skin, 0, -0.9, 0, armL);
-    box(0.2, 0.2, 0.22, skin, 0, -0.9, 0, armR);
-    const head = new T.Mesh(new T.CylinderGeometry(0.34, 0.34, 0.55, 22), skin);
-    head.position.set(0, 2.2, 0); head.castShadow = true; g.add(head);
-    const stud = new T.Mesh(new T.CylinderGeometry(0.16, 0.16, 0.14, 14), skin);
-    stud.position.set(0, 2.55, 0); g.add(stud);
-    const dark = M(0x222222);
-    box(0.07, 0.1, 0.05, dark, -0.12, 2.25, 0.34);
-    box(0.07, 0.1, 0.05, dark, 0.12, 2.25, 0.34);
-    box(0.26, 0.05, 0.05, dark, 0, 2.08, 0.34);
-    g.userData = { legL, legR, armL, armR };
-    return g;
-  }
-
   /* ---------- interaction ---------- */
   function nearest() {
     let best = null;
@@ -181,8 +146,9 @@ export function createPlay(ctx) {
   function makeArms() {
     const g = new T.Group();
     const M = (c) => new T.MeshStandardMaterial({ color: c, roughness: 0.5, depthTest: false, depthWrite: false });
-    const shirt = M(new T.Color(ctx.shirtColor()));
-    const skin = M(0xffd23f);
+    const o = ctx.outfit();
+    const shirt = M(o.torso);
+    const skin = M(o.skin);
     const arm = (sign) => {
       const a = new T.Group();
       const sleeve = new T.Mesh(new T.BoxGeometry(0.3, 0.3, 0.95), shirt);
@@ -264,7 +230,7 @@ export function createPlay(ctx) {
     else if (k === 'tree') {
       wobble(g, 'z', 0.12);
       b.apples = b.apples || 0;
-      if (b.apples < 3) { b.apples++; apples++; ctx.toast(`🍎 תַּפּוּחַ! (${apples})`); info(); } else ctx.toast('אֵין עוֹד תַּפּוּחִים עַל הָעֵץ 🌳');
+      if (b.apples < 3) { b.apples++; apples++; ctx.earn(2); ctx.toast(`🍎 תַּפּוּחַ! +2 🔩 (${apples})`); info(); } else ctx.toast('אֵין עוֹד תַּפּוּחִים עַל הָעֵץ 🌳');
     } else if (k === 'wheel') { hop(g); ctx.toast('🛞 בּוּם!'); } else if (k === 'flag') { wobble(g, 'z', 0.25); ctx.toast('🚩 הוֹרָה!'); }
   }
 
@@ -464,7 +430,7 @@ export function createPlay(ctx) {
     saved.hemi = hemi.intensity;
     saved.sun = sun.intensity;
     controls.enabled = false;
-    figure = makeFigure();
+    figure = makeFigure(T, ctx.outfit());
     scene.add(figure);
     arms = makeArms();
     arms.visible = false;

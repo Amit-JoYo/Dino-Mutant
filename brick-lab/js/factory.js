@@ -24,11 +24,7 @@
   const MAX_UP = 3;
 
   function F() {
-    const s = BL.state;
-    if (!s.factory) {
-      s.factory = { studs: 0, bricks: 0, products: {}, stations: [{ t: 'press', w: -1, l: 0 }, { t: 'build', w: -1, l: 0 }], order: null, made: 0, delivered: 0 };
-    }
-    return s.factory;
+    return BL.factory();
   }
 
   const level = () => Math.min(2, Math.floor(F().made / 12)); // the questions grow with how much she has made
@@ -232,6 +228,7 @@
   }
 
   function render() {
+    BL.refreshHud();
     const f = F();
     const o = f.order;
     const prodChips = unlocked().filter((p) => f.products[p.id]).map((p) => `<span class="chip">${p.e} ${f.products[p.id]}</span>`).join('');

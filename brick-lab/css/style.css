@@ -235,6 +235,20 @@ body {
 .fx-worker small { color: var(--muted); font-size: .8rem; }
 .fx-buy { display: block; width: 100%; margin: 8px 0; }
 .pet small { display: block; color: var(--muted); font-size: .8rem; }
+/* closet */
+.cl-stage { max-width: 340px; margin: 6px auto; border: 4px solid #5b4a3a; border-radius: 16px; overflow: hidden; background: #e8f3ff; box-shadow: 0 5px 0 #4a3c2e; }
+.cl-stage canvas { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: grab; }
+.cl-buy { display: flex; flex-direction: column; gap: 8px; align-items: center; margin: 8px 0; }
+.cl-buy .btn.big { max-width: 340px; }
+.cl-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
+.cl-item { font: inherit; border: 3px solid #f0d4b8; background: linear-gradient(180deg, #fffdf9, #fff3e4); border-radius: 14px; padding: 8px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--ink); box-shadow: 0 3px 0 #efd2b4; }
+.cl-item b { font-size: .8rem; line-height: 1.2; text-align: center; }
+.cl-item small { font-size: .75rem; color: var(--muted); font-weight: 700; }
+.cl-item.on { border-color: #2f7de1; background: #e6f0ff; }
+.cl-item.lock small { color: #b0662a; }
+.cl-sw { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #d9c3aa; display: block; }
+.cl-ic { font-size: 1.9rem; line-height: 1.2; }
+.tabbar button { font-size: .75rem; }
 @media (prefers-reduced-motion: reduce) { .water, .bub, .conf, .fx-scene .belt, .fx-scene .smoke, .fx-slot.on .fx-av { animation: none; } }
 .car-bay h3 { margin: 0 0 4px; }
 .car-svg { display: block; width: 100%; max-width: 340px; margin: 0 auto; }
