@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03: Brick Lab play mode: walk through the world she built
+
+### Added
+- **▶️ Play mode** (`js/play3d.js`, a button under the 3D board): a minifigure (dressed in the colour she has selected) walks through her own build. **Third-person** camera by default (👁️ switches to **first person**, 🧍 back); dragging the world turns the view; a **touch joystick** and ⬆️ jump / ✋ use buttons on screen, or **WASD / arrow keys, space (jump), E (use), V (view), Esc (exit)** on a keyboard. ⏹️ exits to the builder; leaving the tab also exits.
+- **Collisions with her build:** walls and tall stacks block her; she steps up a plate by walking, jumps onto a brick (a 2-brick step needs a stack of steps), climbs slopes, walks through doors and stays on the board. Parts high overhead do not block her. Collisions use the real heights of every part (`topAt` in `play3d.js`).
+- **Things to use** (the ✋ button shows the icon of what is near and glows): 🚪 doors swing open and shut on their hinge, 🍎 trees give up to 3 apples each (counter in the corner), 💡 a street lamp switches **night** on (dark sky, dim light, glowing lamps; ☀️/🌙 also toggles it), 🛞 wheels hop, 🚩 flags wave.
+- Play mode never changes her build. Cache `brick-lab-v11`.
+
 ## 2026-12-02: Brick Lab 3D: bigger boards and a full parts catalog
 
 ### Added

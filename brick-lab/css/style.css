@@ -152,6 +152,19 @@ body {
 .tabbar button.on { box-shadow: inset 0 3px 0 var(--or); }
 
 .sb-wrap { border-color: #5b4a3a; box-shadow: 0 6px 0 #4a3c2e, 0 12px 20px rgba(60, 40, 20, .22); }
+/* play mode: walk through the world */
+.sb-wrap { position: relative; }
+.play-ui { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.play-ui > * { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.joy { position: absolute; left: 14px; bottom: 14px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 255, 255, .35); border: 3px solid rgba(255, 255, 255, .8); box-shadow: 0 3px 10px rgba(0, 0, 0, .25); }
+.joy i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: linear-gradient(180deg, #f2693b, var(--or)); box-shadow: 0 3px 0 var(--or-d); }
+.play-btns { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 12px; align-items: flex-end; }
+.pb { font: inherit; font-size: 1.8rem; width: 66px; height: 66px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .85); background: rgba(40, 60, 100, .55); color: #fff; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, .3); }
+.pb.s { width: 44px; height: 44px; font-size: 1.2rem; }
+.pb.hot { background: linear-gradient(180deg, #4fc27a, #2e9a58); animation: pulse 1s ease-in-out infinite; }
+.play-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; align-items: center; }
+.play-top span { margin-inline-start: auto; background: rgba(0, 0, 0, .5); color: #fff; border-radius: 99px; padding: 2px 10px; font-weight: 700; }
+#screen-sandbox.playing .sb-tools, #screen-sandbox.playing .sb-cats, #screen-sandbox.playing .sb-pal, #screen-sandbox.playing #sb-count { display: none; }
 .sb-wrap { max-width: 440px; }
 .sb-cats { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; justify-content: center; flex-wrap: wrap; }
 .sb-cats .cat { font: inherit; border: 2px solid #f0d4b8; background: #fffaf4; border-radius: 12px; padding: 4px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); min-width: 56px; }

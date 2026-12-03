@@ -38,7 +38,12 @@
 
     <section class="screen" id="screen-sandbox" hidden>
       <h2>🧱 אֲרַגֵּז הַלְּבֵנִים</h2>
-      <div class="sb-wrap"><svg id="sb-svg" role="img" aria-label="לוּחַ בְּנִיָּה"></svg><canvas id="sb-3d" hidden aria-label="לוּחַ בְּנִיָּה בִּתְלַת מֵמַד"></canvas></div>
+      <div class="sb-wrap"><svg id="sb-svg" role="img" aria-label="לוּחַ בְּנִיָּה"></svg><canvas id="sb-3d" hidden aria-label="לוּחַ בְּנִיָּה בִּתְלַת מֵמַד"></canvas>
+        <div id="play-ui" class="play-ui" hidden>
+          <div class="play-top"><button class="pb s" id="pl-view" aria-label="מַבָּט">👁️</button><button class="pb s" id="pl-night" aria-label="לַיְלָה">🌙</button><button class="pb s" id="pl-exit" aria-label="יְצִיאָה">⏹️</button><span id="pl-info"></span></div>
+          <div id="joy" class="joy" aria-label="מוֹט תְּנוּעָה"><i id="joy-knob"></i></div>
+          <div class="play-btns"><button class="pb" id="pl-use" aria-label="הַפְעָלָה">✋</button><button class="pb" id="pl-jump" aria-label="קְפִיצָה">⬆️</button></div>
+        </div></div>
       <div class="sb-tools">
         <button class="btn small on" id="sb-place">🧱 לְהַנִּיחַ</button>
         <button class="btn small alt" id="sb-erase">🧽 לְהָסִיר</button>
@@ -47,6 +52,7 @@
         <button class="btn small danger" id="sb-clear">🗑️</button>
         <button class="btn small ghost" id="sb-size" hidden>📐</button>
         <button class="btn small ghost" id="sb-ground" hidden>🎨</button>
+        <button class="btn small go" id="sb-play" hidden>▶️ לְשַׂחֵק בָּעוֹלָם</button>
       </div>
       <div class="sb-cats" id="sb-cats" hidden></div>
       <div class="sb-pal" id="sb-pieces"></div>

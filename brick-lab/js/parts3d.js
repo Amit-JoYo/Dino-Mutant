@@ -202,4 +202,6 @@ export function build(def, m, opts) {
 }
 
 export const STUD = { r: 0.3, h: 0.22 };
+/* The street lamp glows brighter at night. */
+export const setLampGlow = (on) => { if (fixed.lampglass) fixed.lampglass.emissiveIntensity = on ? 2.2 : 0.5; };
 export const studGeometry = () => geo('stud', () => new T.CylinderGeometry(STUD.r, STUD.r, STUD.h, 18));

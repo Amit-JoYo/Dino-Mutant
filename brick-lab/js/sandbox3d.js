@@ -3,7 +3,8 @@
    the sponge takes a part away and what was on top settles down. Uses a trimmed copy of three.js (vendor/).
    If WebGL is missing, Brick Lab keeps the flat 2D board instead. */
 import * as T from '../vendor/three-lite.min.js';
-import { PH, CATEGORIES, CATALOG, ORDER, partOf, footprint, studSpots, build, STUD, studGeometry } from './parts3d.js';
+import { PH, CATEGORIES, CATALOG, ORDER, partOf, footprint, studSpots, build, STUD, studGeometry, setLampGlow } from './parts3d.js';
+import { createPlay } from './play3d.js';
 
 const BL = window.BL;
 const $ = BL.$;
@@ -16,7 +17,8 @@ const sel = { id: 'b2x2', c: 0, rot: 0, cat: 'bricks' };
 let tool = 'place';
 let history = [];
 
-let renderer; let scene; let camera; let controls; let raycaster; let canvas; let sun;
+let renderer; let scene; let camera; let controls; let raycaster; let canvas; let sun; let hemi; let play = null;
+let partGroups = [];
 let brickGroup; let ghost = null; let board = null;
 let pickables = [];
 let studMeshes = [];
@@ -96,6 +98,7 @@ function worldStuds(b, f) {
 
 function rebuild() {
   while (brickGroup.children.length) brickGroup.remove(brickGroup.children[0]);
+  partGroups = [];
   studMeshes.forEach((m) => scene.remove(m));
   studMeshes = [];
   pickables = [board.plate];
@@ -106,6 +109,7 @@ function rebuild() {
     place(g, b, f);
     g.traverse((o) => { if (o.isMesh) { o.userData.idx = i; pickables.push(o); } });
     brickGroup.add(g);
+    partGroups[i] = g;
     (byColor[b.c] || (byColor[b.c] = [])).push(...worldStuds(b, f));
   });
   const m4 = new T.Matrix4();
@@ -184,6 +188,7 @@ function placement(cx, cz) {
 }
 
 function onTap(e) {
+  if (play && play.active()) return;
   const h = pick(e.clientX, e.clientY);
   if (!h) return;
   if (tool === 'erase') {
@@ -213,6 +218,7 @@ function hideGhost() {
 const hideGhostFull = hideGhost;
 
 function onHover(e) {
+  if (play && play.active()) return;
   if (e.pointerType !== 'mouse' || e.buttons || tool !== 'place' || !isOpen(sel.id)) return;
   const h = pick(e.clientX, e.clientY);
   hideGhost();
@@ -303,7 +309,8 @@ function init() {
   scene = new T.Scene();
   scene.background = new T.Color(0xd8efff);
   camera = new T.PerspectiveCamera(38, 1, 0.1, 200);
-  scene.add(new T.HemisphereLight(0xffffff, 0xaab8c8, 1.0));
+  hemi = new T.HemisphereLight(0xffffff, 0xaab8c8, 1.0);
+  scene.add(hemi);
   sun = new T.DirectionalLight(0xffffff, 1.5);
   sun.castShadow = true;
   scene.add(sun, sun.target);
@@ -387,7 +394,27 @@ function init() {
 
   $('sb-svg').setAttribute('hidden', ''); // an SVG element has no .hidden property, so use the attribute
   canvas.hidden = false;
-  ['sb-cats', 'sb-size', 'sb-ground'].forEach((id) => { $(id).hidden = false; });
+  ['sb-cats', 'sb-size', 'sb-ground', 'sb-play'].forEach((id) => { $(id).hidden = false; });
+
+  play = createPlay({
+    T, scene, camera, renderer, controls, canvas, hemi, sun, $,
+    PH, N: () => N, parts: bricks, groups: () => partGroups, partOf, footprint,
+    toast: BL.toast, setLampGlow, shirtColor: () => BL.COLORS[sel.c][0],
+    onStop() {
+      $('screen-sandbox').classList.remove('playing');
+      $('play-ui').hidden = true;
+      frameCamera();
+      resize();
+      rebuild();
+    },
+  });
+  $('sb-play').onclick = () => {
+    hideGhost();
+    $('screen-sandbox').classList.add('playing');
+    $('play-ui').hidden = false;
+    play.start();
+  };
+  window.Sandbox3D.play = play;
   window.Sandbox3D.active = true;
   return true;
 }
@@ -400,6 +427,7 @@ window.Sandbox3D = {
     resize();
     rebuild();
   },
+  leave() { if (play && play.active()) play.stop(); },
   partsUnlocked: unlockedCount,
   partName: (i) => { const d = partOf(ORDER[i]); return d ? d.n : ''; },
 };

@@ -24,6 +24,7 @@
       const tab = name === 'order' ? 'orders' : name;
       document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
       if (name === 'orders') global.Orders.renderList();
+      if (name !== 'sandbox' && global.Sandbox3D) global.Sandbox3D.leave();
       if (name === 'sandbox') BLMain.board.enter();
       if (name === 'factory') global.Factory.enter();
       if (name === 'pets') renderPets();
