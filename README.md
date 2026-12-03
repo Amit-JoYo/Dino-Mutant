@@ -26,6 +26,7 @@ No ads, no purchases, no accounts. Progress stays on the device (`localStorage`)
 
 Latest changes, newest first. The full history, with technical details, is in [CHANGELOG.md](CHANGELOG.md).
 
+- **2026-12-03: Bigger worlds and hands.** Boards up to 96×96 studs, and in first person you now see your hands, which swing when you open a door or shake a tree.
 - **2026-12-03: Walk through your world.** After building, ▶️ lets the minifigure walk around the world she built, in third or first person: jump onto bricks, climb ramps, open doors, shake apples from trees and switch on the night with a lamp. Works with a touch joystick or the keyboard.
 - **2026-12-02: A bigger 3D brick box.** A bigger board (up to 32×32), five grounds, and 36 parts: bricks, plates, tiles, slopes, roofs, an arch, round parts, windows with glass, doors, wheels, trees and lamps, all in four turns. Finished orders open new parts.
 - **2026-12-02: Brick Lab in 3D, and choose what to build.** The brick box is now real 3D: turn the view with a finger, stack bricks into towers, houses and bridges, with shadows. In the factory she chooses what to build (a car, a rocket, a boat or a robot); every finished order makes a part, she bolts them on, and then the car drives, the rocket launches, the boat sails or the robot dances.

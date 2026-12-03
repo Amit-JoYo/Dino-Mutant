@@ -9,7 +9,7 @@ import { createPlay } from './play3d.js';
 const BL = window.BL;
 const $ = BL.$;
 
-const SIZES = [8, 16, 24, 32];
+const SIZES = [8, 16, 24, 32, 48, 64, 96];
 const GROUNDS = [['#3fa564', '#52c27a', 'דֶּשֶׁא'], ['#7d7d89', '#9a9aa6', 'כְּבִישׁ'], ['#3f8fe0', '#6cb0f2', 'מַיִם'], ['#d9c28a', '#e8d6a6', 'חוֹל'], ['#f0f0f0', '#ffffff', 'לָבָן']];
 const MAX_UNITS = 66; // 22 bricks high
 
@@ -148,23 +148,49 @@ function buildBoard() {
   scene.add(plate, studs, floor);
   board = { plate, studs, floor };
 
-  const half = N * 0.85;
-  Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: N * 6 });
-  sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.mapSize.set(N > 16 ? 2048 : 1024, N > 16 ? 2048 : 1024);
-  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-  sun.position.set(N * 0.9, N * 1.4, N * 0.3);
-  sun.target.position.set(N / 2, 0, N / 2);
   controls.target.set(N / 2, 1.6, N / 2);
   controls.minDistance = 8;
-  controls.maxDistance = N * 3.2;
+  controls.maxDistance = Math.min(N * 3.2, 150);
   camera.far = N * 12;
   camera.updateProjectionMatrix();
+  fitShadow();
 }
 
+/* The sun's shadow box: the whole board when it is small, otherwise a patch that follows what she is looking at. */
+function shadowAround(cx, cz, half) {
+  const s = sun.shadow.camera;
+  if (s.right !== half) {
+    Object.assign(s, { left: -half, right: half, top: half, bottom: -half, near: 1, far: half * 9 });
+    s.updateProjectionMatrix();
+    const size = half > 14 ? 2048 : 1024;
+    sun.shadow.mapSize.set(size, size);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+  sun.target.position.set(cx, 0, cz);
+  sun.position.set(cx + half * 1.05, half * 1.65, cz + half * 0.35);
+}
+
+function fitShadow() {
+  if (N <= 32) shadowAround(N / 2, N / 2, N * 0.85);
+  else shadowAround(controls.target.x, controls.target.z, 24);
+}
+
+/* Look at the middle of what she built (or the middle of the board when it is empty), from a comfortable distance. */
 function frameCamera() {
-  camera.position.set(N / 2 + N * 1.2, N * 1.05, N / 2 + N * 1.6);
+  let cx = N / 2;
+  let cz = N / 2;
+  const list = bricks();
+  if (list.length) {
+    let x0 = N; let x1 = 0; let z0 = N; let z1 = 0;
+    list.forEach((b) => { const f = fpOf(b); x0 = Math.min(x0, b.x); x1 = Math.max(x1, b.x + f.fw); z0 = Math.min(z0, b.z); z1 = Math.max(z1, b.z + f.fd); });
+    cx = (x0 + x1) / 2;
+    cz = (z0 + z1) / 2;
+  }
+  const s = Math.min(N, 24);
+  controls.target.set(cx, 1.6, cz);
+  camera.position.set(cx + s * 1.2, s * 1.05, cz + s * 1.6);
   controls.update();
+  fitShadow();
 }
 
 /* ---------- pointing ---------- */
@@ -283,8 +309,8 @@ function resize() {
 }
 
 function setSize(n) {
-  const fits = bricks().every((b) => { const f = fpOf(b); return b.x + f.fw <= n && b.z + f.fd <= n; });
-  if (!fits) return BL.toast('יֵשׁ חֲלָקִים מִחוּץ לַלּוּחַ הַקָּטָן. קֹדֶם מְפַנִּים 🧽');
+  const fits = (s) => bricks().every((b) => { const f = fpOf(b); return b.x + f.fw <= s && b.z + f.fd <= s; });
+  if (!fits(n)) return BL.toast('יֵשׁ חֲלָקִים מִחוּץ לַלּוּחַ הַקָּטָן. קֹדֶם מְפַנִּים 🧽');
   N = n;
   cfg().n = n;
   BL.save();
@@ -292,6 +318,17 @@ function setSize(n) {
   frameCamera();
   palette();
   rebuild();
+}
+
+/* The size button goes to the next board that still holds everything she built. */
+function nextSize() {
+  const fits = (s) => bricks().every((b) => { const f = fpOf(b); return b.x + f.fw <= s && b.z + f.fd <= s; });
+  const at = SIZES.indexOf(N);
+  for (let k = 1; k <= SIZES.length; k++) {
+    const s = SIZES[(at + k) % SIZES.length];
+    if (s !== N && fits(s)) return setSize(s);
+  }
+  BL.toast('אֵין לוּחַ אַחֵר שֶׁמַּתְאִים לַבִּנְיָה');
 }
 
 /* Returns true when the 3D board is ready; false means "use the flat board". */
@@ -329,6 +366,7 @@ function init() {
     c.z = Math.min(N, Math.max(0, c.z));
     c.y = Math.min(16, Math.max(0, c.y));
     if (!c.equals(t)) { camera.position.add(c.clone().sub(t)); t.copy(c); }
+    if (N > 32) fitShadow();
     request();
   });
   buildBoard();
@@ -370,7 +408,7 @@ function init() {
   $('sb-place').onclick = () => { tool = 'place'; palette(); };
   $('sb-erase').onclick = () => { tool = 'erase'; hideGhostFull(); palette(); request(); };
   $('sb-rot').onclick = () => { sel.rot = (sel.rot + 1) % 4; palette(); };
-  $('sb-size').onclick = () => setSize(SIZES[(SIZES.indexOf(N) + 1) % SIZES.length]);
+  $('sb-size').onclick = nextSize;
   $('sb-ground').onclick = () => {
     cfg().ground = (cfg().ground + 1) % GROUNDS.length;
     BL.save();
@@ -399,10 +437,11 @@ function init() {
   play = createPlay({
     T, scene, camera, renderer, controls, canvas, hemi, sun, $,
     PH, N: () => N, parts: bricks, groups: () => partGroups, partOf, footprint,
-    toast: BL.toast, setLampGlow, shirtColor: () => BL.COLORS[sel.c][0],
+    toast: BL.toast, setLampGlow, shadowAround, shirtColor: () => BL.COLORS[sel.c][0],
     onStop() {
       $('screen-sandbox').classList.remove('playing');
       $('play-ui').hidden = true;
+      fitShadow();
       frameCamera();
       resize();
       rebuild();

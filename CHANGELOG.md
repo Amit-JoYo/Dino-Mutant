@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03: Bigger boards and first-person hands
+
+### Added
+- **Bigger boards:** 📐 now goes 8, 16, 24, 32, **48, 64 and 96** studs wide (96×96 is 9,216 studs). The button skips boards that are too small for what she built. The builder camera opens on the middle of her build instead of the middle of the board, and shadows follow what she is looking at on boards over 32 (and what she walks near in play mode), so big worlds stay sharp.
+- **First-person hands, like Minecraft:** in first person (👁️) both arms are in view: they sway as she walks, lift when she jumps, and the right one **swings** whenever she uses something (✋ or E). A short tap or click on the world in first person also uses what is in front of her. First person uses a wider lens (72°), the builder and third person keep 38°. In third person the figure's right arm swings too.
+- Play mode starts in front of her build (not at the board's edge), which matters on big boards. Cache `brick-lab-v12`.
+
 ## 2026-12-03: Brick Lab play mode: walk through the world she built
 
 ### Added

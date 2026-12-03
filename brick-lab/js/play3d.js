@@ -91,10 +91,20 @@ export function createPlay(ctx) {
 
   function spawn() {
     const n = ctx.N();
-    for (let dz = 1.6; dz < n; dz += 1) {
-      for (const dx of [0, 1, -1, 2, -2, 3, -3]) {
-        const x = n / 2 + dx;
-        const z = n - dz;
+    // Start in front of the build (or in front of the board when it is empty), on the first free spot.
+    let tx = n / 2;
+    let tz = n - 1.6;
+    if (boxes.length) {
+      const minx = Math.min(...boxes.map((b) => b.x0));
+      const maxx = Math.max(...boxes.map((b) => b.x1));
+      const maxz = Math.max(...boxes.map((b) => b.z1));
+      tx = (minx + maxx) / 2;
+      tz = Math.min(n - 1.2, maxz + 3);
+    }
+    for (let r = 0; r < n; r += 0.5) {
+      for (let a = 0; a < 16; a++) {
+        const x = Math.min(n - 1, Math.max(1, tx + Math.cos((a * Math.PI) / 8) * r));
+        const z = Math.min(n - 1, Math.max(1, tz + Math.sin((a * Math.PI) / 8) * r));
         if (clearAt(x, z, 0)) { st.x = x; st.z = z; st.y = groundAt(x, z, 0); return; }
       }
     }
@@ -163,6 +173,54 @@ export function createPlay(ctx) {
     return '';
   }
 
+  /* ---------- first-person hands (like Minecraft): both arms in view, bobbing as she walks, the right one swings on use ---------- */
+  let arms = null;
+  let swingT = 0;
+  const SWING = 0.38;
+
+  function makeArms() {
+    const g = new T.Group();
+    const M = (c) => new T.MeshStandardMaterial({ color: c, roughness: 0.5, depthTest: false, depthWrite: false });
+    const shirt = M(new T.Color(ctx.shirtColor()));
+    const skin = M(0xffd23f);
+    const arm = (sign) => {
+      const a = new T.Group();
+      const sleeve = new T.Mesh(new T.BoxGeometry(0.3, 0.3, 0.95), shirt);
+      sleeve.position.z = -0.42;
+      const hand = new T.Mesh(new T.BoxGeometry(0.27, 0.27, 0.36), skin);
+      hand.position.z = -1.05;
+      [sleeve, hand].forEach((m) => { m.renderOrder = 999; a.add(m); });
+      a.userData.sign = sign;
+      g.add(a);
+      return a;
+    };
+    g.userData = { right: arm(1), left: arm(-1) };
+    g.scale.setScalar(0.75);
+    return g;
+  }
+
+  function poseArms(moving, dt) {
+    if (!arms) return;
+    const s = swingT > 0 ? Math.sin((1 - swingT / SWING) * Math.PI) : 0;
+    const bob = moving ? Math.sin(st.walk) : 0;
+    const idle = Math.sin(performance.now() / 600) * 0.012;
+    const air = st.grounded ? 0 : 0.2;
+    [arms.userData.right, arms.userData.left].forEach((a) => {
+      const sg = a.userData.sign;
+      const phase = sg > 0 ? bob : -bob;
+      a.position.set(sg * (0.5 + phase * 0.03), -0.6 + idle - (moving ? Math.abs(phase) * 0.05 : 0), -0.45);
+      a.rotation.set(0.3 + phase * 0.1 + air, sg * 0.28, 0);
+    });
+    const r = arms.userData.right;
+    r.rotation.x -= 0.95 * s;
+    r.rotation.y -= 0.45 * s;
+    r.position.z -= 0.1 * s;
+    r.position.y += 0.1 * s;
+    if (swingT > 0) swingT = Math.max(0, swingT - dt);
+  }
+
+  const swing = () => { swingT = SWING; };
+
   const addAnim = (dur, fn, done) => anims.push({ t: 0, dur, fn, done });
 
   function swingDoor(b) {
@@ -196,6 +254,7 @@ export function createPlay(ctx) {
   }
 
   function use() {
+    swing();
     const b = nearest();
     if (!b) return ctx.toast('אֵין כָּאן מָה לְהַפְעִיל. נַסִּי לְהִתְקָרֵב לְדֶלֶת, לְעֵץ אוֹ לִמְנוֹרָה');
     const g = ctx.groups()[b.i];
@@ -275,8 +334,11 @@ export function createPlay(ctx) {
       u.legL.rotation.x = sw; u.legR.rotation.x = -sw;
       u.armL.rotation.x = -sw * 0.8; u.armR.rotation.x = sw * 0.8;
       if (!st.grounded) { u.armL.rotation.x = -2.4; u.armR.rotation.x = -2.4; }
+      if (swingT > 0) u.armR.rotation.x = -2.4 * Math.sin((1 - swingT / SWING) * Math.PI);
       figure.visible = !first;
     }
+    ctx.shadowAround(st.x, st.z, 24);
+    poseArms(moving, dt);
     // animations of doors, trees and wheels
     anims = anims.filter((a) => {
       a.t += dt;
@@ -356,24 +418,36 @@ export function createPlay(ctx) {
     listen($('pl-night'), 'click', () => setNight(!night));
     listen($('pl-exit'), 'click', stop);
 
-    // dragging on the world looks around
-    listen(canvas, 'pointerdown', (e) => { if (lookId === null) { lookId = e.pointerId; lookLast = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
+    // dragging on the world looks around; a short tap in first person uses what is in front of her, like a click
+    let downAt = null;
+    listen(canvas, 'pointerdown', (e) => { if (lookId === null) { lookId = e.pointerId; lookLast = [e.clientX, e.clientY]; downAt = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
     listen(canvas, 'pointermove', (e) => {
       if (e.pointerId !== lookId || !lookLast) return;
       st.yaw -= (e.clientX - lookLast[0]) * 0.008;
       st.pitch = Math.max(first ? -1.3 : -1.15, Math.min(first ? 1.3 : 0.45, st.pitch - (e.clientY - lookLast[1]) * 0.006));
       lookLast = [e.clientX, e.clientY];
     });
-    const endLook = (e) => { if (e.pointerId === lookId) { lookId = null; lookLast = null; } };
+    const endLook = (e) => {
+      if (e.pointerId !== lookId) return;
+      if (first && downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 6) use();
+      lookId = null; lookLast = null; downAt = null;
+    };
     listen(canvas, 'pointerup', endLook);
     listen(canvas, 'pointercancel', endLook);
     // the mouse wheel does nothing in play mode
     listen(canvas, 'wheel', (e) => e.preventDefault(), { passive: false });
   }
 
-  function toggleView() {
+    function setFov(v) {
+      camera.fov = v;
+      camera.updateProjectionMatrix();
+    }
+
+    function toggleView() {
     first = !first;
+      setFov(first ? 72 : 38);
     st.pitch = first ? 0 : -0.4;
+    if (arms) arms.visible = first;
     $('pl-view').textContent = first ? '🧍' : '👁️';
     ctx.toast(first ? 'מַבָּט רִאשׁוֹן' : 'מַבָּט מֵאָחוֹר');
   }
@@ -392,6 +466,12 @@ export function createPlay(ctx) {
     controls.enabled = false;
     figure = makeFigure();
     scene.add(figure);
+    arms = makeArms();
+    arms.visible = false;
+    camera.add(arms);
+    scene.add(camera); // the hands are children of the camera, so the camera has to be in the scene
+    swingT = 0;
+    ctx.shadowAround(st.x, st.z, 24);
     $('pl-view').textContent = '👁️';
     info();
     bindInput();
@@ -411,6 +491,10 @@ export function createPlay(ctx) {
     if (night) setNight(false);
     scene.remove(figure);
     figure = null;
+    camera.remove(arms);
+    scene.remove(camera);
+    arms = null;
+    setFov(38);
     controls.enabled = true;
     ctx.onStop();
   }
