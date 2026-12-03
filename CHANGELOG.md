@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03: Full-screen play mode, smaller hands, joystick in Wordlings
+
+### Changed
+- **Brick Lab play mode fills the whole screen** (portrait and landscape): the world is no longer a square box under the title. The renderer follows the real window size and aspect ratio (it also follows when the phone is rotated), the controls and buttons keep clear of notches and home bars, and leaving play mode brings the builder back as before.
+- **First-person hands are much smaller:** two small hands peek in from the bottom corners instead of two big blocks covering the middle. They still sway, lift on jump and swing on use.
+- **Wordlings now has a joystick instead of the four arrow buttons.** Drag the knob in the direction she wants to walk (the stronger direction wins, a small dead zone in the centre means no move); letting go stops. Arrow keys and WASD still work on a PC.
+- Caches `brick-lab-v14`, `wordlings-v13`.
+
 ## 2026-12-03: Brick Lab closet: dress the minifigure with studs
 
 ### Added

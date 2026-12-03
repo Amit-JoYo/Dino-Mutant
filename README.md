@@ -26,6 +26,7 @@ No ads, no purchases, no accounts. Progress stays on the device (`localStorage`)
 
 Latest changes, newest first. The full history, with technical details, is in [CHANGELOG.md](CHANGELOG.md).
 
+- **2026-12-03: Full-screen worlds and a joystick for Wordlings.** Brick Lab's play mode now fills the whole screen, the first-person hands are small, and Wordlings is walked with a joystick like Brick Lab.
 - **2026-12-03: A closet for the minifigure 🎽.** Dress her minifigure with hats, faces, shirts, trousers, capes and wings, bought with 🔩 studs. Studs come from finished orders, apples in the world, and the factory. Try things on first, then buy.
 - **2026-12-03: Bigger worlds and hands.** Boards up to 96×96 studs, and in first person you now see your hands, which swing when you open a door or shake a tree.
 - **2026-12-03: Walk through your world.** After building, ▶️ lets the minifigure walk around the world she built, in third or first person: jump onto bricks, climb ramps, open doors, shake apples from trees and switch on the night with a lamp. Works with a touch joystick or the keyboard.

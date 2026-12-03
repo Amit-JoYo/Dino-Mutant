@@ -142,6 +142,7 @@ export function createPlay(ctx) {
   let arms = null;
   let swingT = 0;
   const SWING = 0.38;
+  const ARM_S = 0.2; // the arms are small and sit at the bottom corners so they do not hide the world
 
   function makeArms() {
     const g = new T.Group();
@@ -161,7 +162,7 @@ export function createPlay(ctx) {
       return a;
     };
     g.userData = { right: arm(1), left: arm(-1) };
-    g.scale.setScalar(0.75);
+    g.scale.setScalar(ARM_S);
     return g;
   }
 
@@ -174,7 +175,8 @@ export function createPlay(ctx) {
     [arms.userData.right, arms.userData.left].forEach((a) => {
       const sg = a.userData.sign;
       const phase = sg > 0 ? bob : -bob;
-      a.position.set(sg * (0.5 + phase * 0.03), -0.6 + idle - (moving ? Math.abs(phase) * 0.05 : 0), -0.45);
+      const xs = Math.min(0.34, 0.3 * camera.aspect + 0.12);
+      a.position.set((sg * (xs + phase * 0.012)) / ARM_S, (-0.34 + idle * 0.5 - (moving ? Math.abs(phase) * 0.02 : 0)) / ARM_S, -0.3 / ARM_S);
       a.rotation.set(0.3 + phase * 0.1 + air, sg * 0.28, 0);
     });
     const r = arms.userData.right;

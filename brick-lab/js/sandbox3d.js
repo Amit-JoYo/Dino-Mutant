@@ -300,10 +300,12 @@ function palette() {
 
 function resize() {
   const wrap = $('sb-svg').parentElement;
+  const playing = $('screen-sandbox').classList.contains('playing');
   const w = Math.max(240, Math.floor(wrap.clientWidth));
+  const h = playing ? Math.max(240, Math.floor(wrap.clientHeight)) : w;
   if (!w || !renderer) return;
-  renderer.setSize(w, w, false);
-  camera.aspect = 1;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
   request();
 }
@@ -452,6 +454,7 @@ function init() {
     $('screen-sandbox').classList.add('playing');
     $('play-ui').hidden = false;
     play.start();
+    resize();
   };
   window.Sandbox3D.play = play;
   window.Sandbox3D.active = true;

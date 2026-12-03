@@ -166,6 +166,12 @@ body {
 .play-top span { margin-inline-start: auto; background: rgba(0, 0, 0, .5); color: #fff; border-radius: 99px; padding: 2px 10px; font-weight: 700; }
 #screen-sandbox.playing .sb-tools, #screen-sandbox.playing .sb-cats, #screen-sandbox.playing .sb-pal, #screen-sandbox.playing #sb-count { display: none; }
 .sb-wrap { max-width: 440px; }
+/* playing fills the whole screen; the safe-area insets keep the controls clear of notches and home bars */
+#screen-sandbox.playing .sb-wrap { position: fixed; inset: 0; z-index: 100; max-width: none; width: 100vw; height: 100vh; height: 100dvh; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: #000; }
+#screen-sandbox.playing .sb-wrap canvas { width: 100%; height: 100%; aspect-ratio: auto; }
+#screen-sandbox.playing .joy { left: calc(18px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 128px; height: 128px; }
+#screen-sandbox.playing .play-btns { right: calc(18px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); }
+#screen-sandbox.playing .play-top { top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right)); }
 .sb-cats { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; justify-content: center; flex-wrap: wrap; }
 .sb-cats .cat { font: inherit; border: 2px solid #f0d4b8; background: #fffaf4; border-radius: 12px; padding: 4px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: var(--ink); min-width: 56px; }
 .sb-cats .cat span { font-size: 1.3rem; }

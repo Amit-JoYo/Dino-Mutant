@@ -4,7 +4,7 @@ An English game for a 7-year-old who understands spoken English but can't read i
 
 ## How it plays
 
-- She walks a top-down map like the Game Boy Pokémon games (arrow pad on screen, arrow keys or WASD on a PC, **A** or Space to read a sign). A little buddy, the first creature she caught or the one she picks in the book, follows behind her.
+- She walks a top-down map like the Game Boy Pokémon games (joystick on screen, arrow keys or WASD on a PC, **A** or Space to read a sign). A little buddy, the first creature she caught or the one she picks in the book, follows behind her.
 - Stepping into **tall grass** can start an encounter (about one in five steps, never in the first 3 steps after the last one). The place decides which creatures and words appear.
 - A wild creature asks for something out loud. Each fight has three questions and each one is worded differently ("I'm hungry! I want an apple, please." / "Can I have an apple, please?" / "Mmm! Where is an apple?"), so she hears several ways to ask. She taps the right picture (or, for words she already knows, the Hebrew meaning). Three right answers make the creature her friend and she catches it with a Wordball.
 - A wrong answer greys the card out and says the word she tapped, then the word she was asked for. She can try again, and missed words come back later in the same encounter. Every word is said once.

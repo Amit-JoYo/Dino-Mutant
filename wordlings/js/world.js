@@ -1,5 +1,5 @@
 /* The walking world, in the style of the Game Boy Pokémon games: a top-down map drawn with pixel tiles.
-   She walks outside with the arrow pad (or arrow keys), steps into tall grass to meet creatures, and goes through the doors of the
+   She walks outside with the joystick (or arrow keys), steps into tall grass to meet creatures, and goes through the doors of the
    Bakery, the House and the Rainbow Shop. Each building is its own small map; its words and creatures match the room.
    A door stays locked until she has caught enough friends. */
 (function (global) {
@@ -1124,16 +1124,44 @@
   };
 
   function bindInput() {
-    document.querySelectorAll('#dpad [data-dir]').forEach((b) => {
-      const d = b.dataset.dir;
-      b.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        try { b.setPointerCapture(e.pointerId); } catch (err) { /* still works without capture */ }
-        press(d);
-      });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => b.addEventListener(ev, () => release(d)));
-      b.addEventListener('contextmenu', (e) => e.preventDefault());
+    // the joystick turns the knob's position into one of the four walking directions (the stronger axis wins)
+    const joy = $('joy');
+    const knob = $('joy-knob');
+    let joyId = null;
+    let joyDir = null;
+    const setJoyDir = (d) => {
+      if (d === joyDir && (!d || held.includes(d))) return;
+      if (joyDir) release(joyDir);
+      joyDir = d;
+      if (d) press(d);
+    };
+    const moveJoy = (e) => {
+      const r = joy.getBoundingClientRect();
+      const R = r.width / 2;
+      let dx = e.clientX - (r.left + R);
+      let dy = e.clientY - (r.top + R);
+      const l = Math.hypot(dx, dy);
+      if (l > R * 0.6) { dx = (dx / l) * R * 0.6; dy = (dy / l) * R * 0.6; }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      if (l < R * 0.22) return setJoyDir(null);
+      setJoyDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+    };
+    const endJoy = (e) => {
+      if (e.pointerId !== joyId) return;
+      joyId = null;
+      knob.style.transform = '';
+      setJoyDir(null);
+    };
+    joy.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      joyId = e.pointerId;
+      try { joy.setPointerCapture(e.pointerId); } catch (err) { /* still works without capture */ }
+      moveJoy(e);
     });
+    joy.addEventListener('pointermove', (e) => { if (e.pointerId === joyId) moveJoy(e); });
+    joy.addEventListener('pointerup', endJoy);
+    joy.addEventListener('pointercancel', endJoy);
+    joy.addEventListener('contextmenu', (e) => e.preventDefault());
     $('btn-act').addEventListener('pointerdown', (e) => {
       e.preventDefault();
       interact();
