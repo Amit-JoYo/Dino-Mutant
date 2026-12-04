@@ -82,6 +82,22 @@ A story can come in several reading levels: use `"levels": [[...], [...], [...]]
 
 A story can also have comprehension questions: `"questions": [{ "q": "…?", "o": ["right answer", "wrong", "wrong"] }, …]`. The first option is the right one (the app shuffles them). They are asked after the last paragraph; first-try answers earn 2 DNA the first time through.
 
+## Adding Brick Lab questions
+
+The question banks are plain lists in `brick-lab/js/orders-more.js` (the float objects are `OBJECTS` in `brick-lab/js/orders.js`). Add an entry, use full nikud, bump `CACHE` in `brick-lab/sw.js` and push. The game never repeats a question soon, so a longer list is simply seen less often.
+
+| Bank | Entry format |
+| --- | --- |
+| `LIGHT_FACTS`, `BOATS`, `FLOAT_FACTS`, `CHANGES`, `CLOCK_FACTS` | `['question', 'right answer', ['wrong', 'wrong'], 'explanation shown after a right answer']` |
+| `OPAQUE`, `CLEAR`, `SOURCES`, `NOT_SOURCES`, `SMALL`, `BIG`, `THEMES` | `['emoji', 'name']` |
+| `SILHOUETTES`, `SOLID_THINGS` | a single emoji or word |
+| `MATTER` | `{ e: emoji, n: name, s: 'solid' \| 'liquid' \| 'gas' }` |
+| `MATERIALS` | `{ n: name, m: 'made-of form', e: emoji, f: true if it floats }` |
+| `SUBSTANCES` | `{ e: emoji, names: [solid name, liquid name, gas name] }` (two names if it has no gas) |
+| `OBJECTS` (orders.js) | `{ e: emoji, name, floats: true \| false, why: 'explanation' }` |
+
+A new kind of question is a function added to `V.<order>.<name>` (see the existing ones); it is picked automatically. If it uses a new `t` name, add a label for it in `TASK_NAMES` in `brick-lab/js/stats-view.js` so the parent screen shows it.
+
 ## Project layout
 
 The root is a small games menu; each game is a separate app in its own folder with its own service worker and manifest:
