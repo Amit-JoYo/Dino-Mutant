@@ -1,4 +1,4 @@
-const CACHE = 'brick-lab-v15';
+const CACHE = 'brick-lab-v16';
 const ASSETS = [
   './',
   './index.html',

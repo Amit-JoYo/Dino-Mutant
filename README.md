@@ -26,6 +26,7 @@ No ads, no purchases, no accounts. Progress stays on the device (`localStorage`)
 
 Latest changes, newest first. The full history, with technical details, is in [CHANGELOG.md](CHANGELOG.md).
 
+- **2026-12-04: Questions that do not run out.** Brick Lab builds many questions from random parts (materials, distances, numbers, pictures) and never shows the same question again soon.
 - **2026-12-04: Much more variety in Brick Lab orders.** Light and shadow, floating, solid/liquid/gas, clock, graphs, measuring and shapes now have many question types each; every round plays three different ones and avoids the ones she just saw.
 - **2026-12-03: Full-screen worlds and a joystick for Wordlings.** Brick Lab's play mode now fills the whole screen, the first-person hands are small, and Wordlings is walked with a joystick like Brick Lab.
 - **2026-12-03: A closet for the minifigure 🎽.** Dress her minifigure with hats, faces, shirts, trousers, capes and wings, bought with 🔩 studs. Studs come from finished orders, apples in the world, and the factory. Try things on first, then buy.

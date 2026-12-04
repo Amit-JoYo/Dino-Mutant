@@ -302,4 +302,107 @@
       win: small ? `נָכוֹן! ${n} קָטָן, אָז מוֹדְדִים בְּסֶנְטִימֶטְרִים ✨` : `נָכוֹן! ${n} גָּדוֹל, אָז מוֹדְדִים בְּמֶטְרִים ✨`, meta: {}, cls: 'two',
     });
   };
+  /* ---------- generators: the questions are built from parts (materials, numbers, positions), so there are very many ---------- */
+  const MATERIALS = [
+    { n: 'עֵץ', m: 'מֵעֵץ', e: '🪵', f: true }, { n: 'קֶצֶף', m: 'מִקֶּצֶף', e: '🧽', f: true }, { n: 'פְּקָק', m: 'מִפְּקָק', e: '🍾', f: true },
+    { n: 'מַתֶּכֶת', m: 'מִמַּתֶּכֶת', e: '⚙️', f: false }, { n: 'אֶבֶן', m: 'מֵאֶבֶן', e: '🪨', f: false }, { n: 'זְכוּכִית', m: 'מִזְּכוּכִית', e: '🪟', f: false },
+    { n: 'חֶרֶס', m: 'מֵחֶרֶס', e: '🏺', f: false }, { n: 'בֵּטוֹן', m: 'מִבֵּטוֹן', e: '🧱', f: false },
+  ];
+  const SOLID_THINGS = ['כַּדּוּר', 'קֻבִּיָּה', 'פֶּסֶל', 'כּוֹכָב', 'לֵב', 'מַטְבֵּעַ'];
+  const matWhy = (x) => `הַחֹמֶר ${x.n} ${x.f ? 'קַל' : 'כָּבֵד'} מִן הַמַּיִם, אָז הַחֵפֶץ ${x.f ? 'צָף' : 'שׁוֹקֵעַ'}`;
+
+  V.float.combo = () => {
+    const x = pick(MATERIALS);
+    const thing = pick(SOLID_THINGS);
+    choiceTask({
+      t: 'float-combo', prompt: `${thing} ${x.m}: צָף אוֹ שׁוֹקֵעַ בַּמַּיִם?`, visual: `<div class="matter">${x.e}</div>`,
+      choices: [{ v: true, html: '🛟 צָף' }, { v: false, html: '⚓ שׁוֹקֵעַ' }], answer: x.f, hint: 'חוֹשְׁבִים עַל הַחֹמֶר: עֵץ וּפְקָק קַלִּים, מַתֶּכֶת וְאֶבֶן כְּבֵדוֹת',
+      win: `נָכוֹן! ${matWhy(x)} ✨`, meta: { mat: x.n }, cls: 'two',
+    });
+  };
+
+  V.float.size = () => {
+    const x = pick(MATERIALS);
+    const both = x.f ? 'sf' : 'ss';
+    choiceTask({
+      t: 'float-size', prompt: `חֲתִיכַת ${x.n} גְּדוֹלָה וַחֲתִיכַת ${x.n} קְטַנָּה נִכְנָסוֹת לַמַּיִם. מָה קוֹרֶה?`, visual: `<div class="matter">${x.e}</div>`,
+      choices: [{ v: 'sf', text: 'שְׁתֵּיהֶן צָפוֹת' }, { v: 'ss', text: 'שְׁתֵּיהֶן שׁוֹקְעוֹת' }, { v: 'mix', text: 'הַגְּדוֹלָה שׁוֹקַעַת וְהַקְּטַנָּה צָפָה' }], answer: both,
+      hint: 'הַחֹמֶר קוֹבֵעַ אִם צָף אוֹ שׁוֹקֵעַ, לֹא הַגֹּדֶל', win: `נָכוֹן! ${matWhy(x)}, בֵּין אִם הוּא גָּדוֹל וּבֵין אִם קָטָן ✨`, meta: { mat: x.n }, cls: 'wide',
+    });
+  };
+
+  const labelled = (a, b) => `<div class="pair"><div><p class="muted">תְּמוּנָה א</p>${a}</div><div><p class="muted">תְּמוּנָה ב</p>${b}</div></div>`;
+  const twoDistinct = (lo, hi, gap) => {
+    let a;
+    let b;
+    do { a = rnd(lo, hi); b = rnd(lo, hi); } while (Math.abs(a - b) < gap);
+    return [a, b];
+  };
+
+  V.light.compare = () => {
+    const [x1, x2] = twoDistinct(95, 230, 40); // the further from the lamp (bigger x), the smaller the shadow
+    const bigger = x1 < x2 ? 'a' : 'b';
+    choiceTask({
+      t: 'light-compare', prompt: 'בְּאֵיזוֹ תְּמוּנָה הַצֵּל עַל הַקִּיר גָּדוֹל יוֹתֵר?', visual: labelled(K.lightScene(x1), K.lightScene(x2)),
+      choices: [{ v: 'a', text: 'תְּמוּנָה א' }, { v: 'b', text: 'תְּמוּנָה ב' }], answer: bigger,
+      hint: 'הַצֵּל גָּדוֹל יוֹתֵר כְּשֶׁהַלְּבֵנָה קְרוֹבָה יוֹתֵר לַמְּנוֹרָה', win: 'נָכוֹן! הַלְּבֵנָה הַקְּרוֹבָה לַמְּנוֹרָה עוֹשָׂה צֵל גָּדוֹל יוֹתֵר ✨', meta: {}, cls: 'two',
+    });
+  };
+
+  V.light.sunCompare = () => {
+    const [e1, e2] = twoDistinct(22, 80, 14);
+    const side = pick([-1, 1]);
+    const longer = e1 < e2 ? 'a' : 'b';
+    choiceTask({
+      t: 'light-suncompare', prompt: 'בְּאֵיזוֹ תְּמוּנָה הַצֵּל אָרֹךְ יוֹתֵר?', visual: labelled(sunScene(e1, side, true), sunScene(e2, side, true)),
+      choices: [{ v: 'a', text: 'תְּמוּנָה א' }, { v: 'b', text: 'תְּמוּנָה ב' }], answer: longer,
+      hint: 'כְּשֶׁהַשֶּׁמֶשׁ נְמוּכָה יוֹתֵר בַּשָּׁמַיִם הַצֵּל אָרֹךְ יוֹתֵר', win: 'נָכוֹן! שֶׁמֶשׁ נְמוּכָה עוֹשָׂה צֵל אָרֹךְ יוֹתֵר ✨', meta: {}, cls: 'two',
+    });
+  };
+
+  const SUBSTANCES = [
+    { e: '💧', names: ['קֶרַח', 'מַיִם', 'אֵדִים'] }, { e: '🍫', names: ['שׁוֹקוֹלָד קָשֶׁה', 'שׁוֹקוֹלָד נָמֵס'] }, { e: '🧈', names: ['חֶמְאָה קָשָׁה', 'חֶמְאָה נְמֵסָה'] },
+    { e: '🕯️', names: ['שַׁעֲוָה קָשָׁה', 'שַׁעֲוָה נְמֵסָה'] }, { e: '🍦', names: ['גְּלִידָה קְפוּאָה', 'גְּלִידָה נְמֵסָה'] },
+  ];
+  const ORDER = ['solid', 'liquid', 'gas'];
+  V.states.heat = () => {
+    const s = pick(SUBSTANCES);
+    const heat = rnd(0, 1) === 0;
+    const from = pick(s.names.map((_, i) => i).filter((i) => (heat ? i < s.names.length - 1 : i > 0)));
+    const to = from + (heat ? 1 : -1);
+    choiceTask({
+      t: 'states-heat', prompt: `${heat ? 'מְחַמְּמִים' : 'מְקָרְרִים'} ${s.names[from]} הַרְבֵּה. בַּסּוֹף הַחֹמֶר יִהְיֶה:`, visual: `<div class="matter">${s.e}</div>`,
+      choices: ORDER.map((k) => ({ v: k, text: STATE_NAME[k] })), answer: ORDER[to],
+      hint: heat ? 'חֹם: מוּצָק נִמְס וְנַעֲשֶׂה נוֹזֵל, וְנוֹזֵל מִתְאַדֶּה וְנַעֲשֶׂה גַּז' : 'קֹר: גַּז מִתְעַבֶּה וְנַעֲשֶׂה נוֹזֵל, וְנוֹזֵל קוֹפֵא וְנַעֲשֶׂה מוּצָק',
+      win: `נָכוֹן! ${s.names[from]} ${heat ? 'מִתְחַמֵּם' : 'מִתְקָרֵר'} וְנַעֲשֶׂה ${s.names[to]}, וְזֶה ${STATE_NAME[ORDER[to]]} ✨`, meta: {}, cls: 'three',
+    });
+  };
+
+  /* ---------- picture graph (rows of little pictures) ---------- */
+  const THEMES = [['🍎', 'תַּפּוּחִים'], ['🍌', 'בָּנָנוֹת'], ['🍇', 'עֲנָבִים'], ['🍓', 'תּוּתִים'], ['🐶', 'כְּלָבִים'], ['🐱', 'חֲתוּלִים'], ['🐟', 'דָּגִים'], ['🦋', 'פַּרְפָּרִים'], ['⭐', 'כּוֹכָבִים'], ['🌸', 'פְּרָחִים'], ['🚗', 'מְכוֹנִיּוֹת'], ['🧱', 'לְבֵנִים']];
+  V.graph.picto = () => {
+    const items = some(THEMES, 3);
+    const counts = some([1, 2, 3, 4, 5, 6, 7, 8], 3);
+    const rows = items.map(([e, n], i) => `<div class="pr"><span class="pl">${n}</span><span class="pe">${e.repeat(counts[i])}</span></div>`).join('');
+    const visual = `<div class="picto">${rows}</div>`;
+    const mode = pick(['count', 'most', 'least', 'diff', 'total']);
+    const idx = [0, 1, 2];
+    const [a, b] = some(idx, 2);
+    const E = (i) => items[i][0];
+    const numQ = (t, prompt, ans, hint, win) => choiceTask({ t, prompt, visual, choices: numChoices(ans), answer: ans, hint, win, meta: {} });
+    if (mode === 'count') numQ('picto-count', `כַּמָּה ${E(a)} יֵשׁ?`, counts[a], 'סוֹפְרִים אֶת הַתְּמוּנוֹת בַּשּׁוּרָה', `נָכוֹן! ${counts[a]} ✨`);
+    else if (mode === 'total') numQ('picto-total', `כַּמָּה ${E(a)} וְעוֹד ${E(b)} יֵשׁ בְּיַחַד?`, counts[a] + counts[b], `מְחַבְּרִים: ${counts[a]} + ${counts[b]}`, `נָכוֹן! ${counts[a]} + ${counts[b]} = ${counts[a] + counts[b]} ✨`);
+    else if (mode === 'diff') {
+      const [hi, lo] = counts[a] > counts[b] ? [a, b] : [b, a];
+      numQ('picto-diff', `בְּכַמָּה יֵשׁ יוֹתֵר ${E(hi)} מִ-${E(lo)}?`, counts[hi] - counts[lo], `מְחַסְּרִים: ${counts[hi]} - ${counts[lo]}`, `נָכוֹן! ${counts[hi]} - ${counts[lo]} = ${counts[hi] - counts[lo]} ✨`);
+    } else {
+      const most = mode === 'most';
+      const right = idx.reduce((p, c) => ((most ? counts[c] > counts[p] : counts[c] < counts[p]) ? c : p));
+      choiceTask({
+        t: `picto-${mode}`, prompt: most ? 'אֵיזֶה דָּבָר יֵשׁ הֲכִי הַרְבֵּה?' : 'אֵיזֶה דָּבָר יֵשׁ הֲכִי מְעַט?', visual,
+        choices: items.map(([e, n], i) => ({ v: i, html: `<span class="big-e">${e}</span><br>${n}` })), answer: right,
+        hint: most ? 'הַשּׁוּרָה הָאֲרֻכָּה בְּיוֹתֵר' : 'הַשּׁוּרָה הַקְּצָרָה בְּיוֹתֵר', win: `נָכוֹן! ${items[right][1]} ✨`, meta: {}, cls: 'three',
+      });
+    }
+  };
 })(window);

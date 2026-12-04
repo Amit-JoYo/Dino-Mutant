@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-04: Question generators and no quick repeats
+
+### Added
+- **A question never comes back soon:** every task is built, then compared with the last 150 questions she saw (the question, the picture and the answers; stored in `BL.state.recentQ`). If it was shown recently it is generated again (up to 8 tries), so a repeat only happens when the whole bank is used up. This works for every order, old and new.
+- **Generators**, which build questions from parts and numbers instead of a fixed list (`js/orders-more.js`):
+  - 🌊 `combo`: thing × material (6 things × 8 materials), `size`: a big and a small piece of the same material (the material decides, not the size).
+  - 🔦 `compare`: two lamp scenes with random distances (which shadow is bigger), `sunCompare`: two suns at random heights (which shadow is longer).
+  - 🧊 `heat`: heat or cool water, chocolate, butter, wax or ice cream from a random starting state.
+  - 📊 `picto`: a picture graph with 3 random pictures out of 12 and random counts, with 5 question types (count, most, least, how many more, together).
+- Parent statistics know the new question names. Cache `brick-lab-v16`.
+
 ## 2026-12-04: Brick Lab orders: many more different questions
 
 ### Changed

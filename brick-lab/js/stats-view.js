@@ -16,6 +16,8 @@
     'shape-name': 'שם הצורה', 'shape-which': 'איזו צורה יש לה כך וכך פינות', 'float-which': 'איזה חפץ צף או שוקע', 'float-boat': 'סירות וציפה', 'float-fact': 'למה צף או שוקע',
     'clock-later': 'שעון: בעוד שעה', 'clock-half': 'שעון: בעוד חצי שעה', 'clock-hands': 'שעון: מחוגים ודקות', 'graph-least': 'גרף: הכי מעט', 'graph-exact': 'גרף: בדיוק כמה',
     'graph-compare': 'גרף: מה יותר', 'graph-sum': 'גרף: חיבור עמודים', 'measure-longest': 'מדידה: הכי ארוכה', 'measure-sum': 'מדידה: חיבור אורכים', 'measure-units': 'מדידה: ס"מ או מטר',
+    'light-compare': 'צל: איזו תמונה גדולה', 'light-suncompare': 'צל: איזה צל ארוך', 'float-combo': 'צף או שוקע: חומר', 'float-size': 'צף או שוקע: גודל', 'states-heat': 'חימום וקירור',
+    'picto-count': 'תמונות: כמה', 'picto-total': 'תמונות: חיבור', 'picto-diff': 'תמונות: כמה יותר', 'picto-most': 'תמונות: הכי הרבה', 'picto-least': 'תמונות: הכי מעט',
     'light-source': 'אור: מקור אור', 'light-shadowof': 'צל: איזה צל שייך', 'light-sun': 'צל: השמש והצל', 'light-fact': 'צל: ידע', 'states-odd': 'חומרים: מי לא שייך', 'states-property': 'חומרים: תכונות',
   };
 

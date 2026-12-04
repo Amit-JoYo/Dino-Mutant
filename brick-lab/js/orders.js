@@ -61,9 +61,44 @@
     };
   }
 
+  /* A question is not shown again soon: after building a task we look at what it would show (question, picture,
+     answers), and if the same one was shown in the last 150 questions it is generated again (up to 8 tries). */
+  const hashOf = (s) => {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  };
+
+  function taskSignature() {
+    const card = $('order-box').querySelector('.card');
+    if (!card) return null;
+    const clone = card.cloneNode(true);
+    clone.querySelectorAll('.fb, .next-slot, button.ghost').forEach((n) => n.remove());
+    const choices = [...clone.querySelectorAll('.choice')].map((c) => c.innerHTML).sort().join('|');
+    clone.querySelectorAll('.choices').forEach((n) => n.remove());
+    return hashOf(`${clone.innerHTML.replace(/#[0-9a-fA-F]{6}/g, '')}#${choices}`);
+  }
+
   function renderTask() {
     setStep();
-    V[run.kind][run.plan[run.idx]]();
+    const name = run.plan[run.idx];
+    const fn = V[run.kind][name];
+    const recent = BL.state.recentQ || (BL.state.recentQ = []);
+    const keep = { used: run.used && run.used.slice(), lastFloat: run.lastFloat, lastState: run.lastState };
+    let sig = null;
+    for (let tries = 0; tries < 8; tries++) {
+      run.used = keep.used && keep.used.slice();
+      run.lastFloat = keep.lastFloat;
+      run.lastState = keep.lastState;
+      fn();
+      sig = name === 'build' ? null : taskSignature();
+      if (!sig || !recent.includes(sig)) break;
+    }
+    if (sig) {
+      recent.push(sig);
+      BL.state.recentQ = recent.slice(-150);
+      BL.save();
+    }
   }
 
   /* ---------- geometry: count ---------- */
@@ -613,7 +648,7 @@
   };
 
   // the extra task variants (orders-more.js) build on these
-  Orders.kit = { V, choiceTask, clockSvg, rulerSvg, ltr, digital, OBJECTS, ADJ, run: () => run };
+  Orders.kit = { V, choiceTask, clockSvg, rulerSvg, lightScene, ltr, digital, OBJECTS, ADJ, run: () => run, render: renderTask };
 
   global.Orders = Orders;
 })(window);
