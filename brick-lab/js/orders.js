@@ -17,7 +17,23 @@
   };
   const TASKS = 3;
 
-  let run = null; // { kind, idx, results: [] }
+  let run = null; // { kind, idx, results: [], plan: [variant names] }
+
+  /* Every order kind has several task variants (V[kind][name]). A round plays three different ones,
+     chosen so that the ones she saw least recently come first, so the rounds keep changing. */
+  const V = { shapes: {}, float: {}, clock: {}, graph: {}, measure: {}, light: {}, states: {} };
+
+  function makePlan(kind) {
+    const names = Object.keys(V[kind]).filter((n) => n !== 'build');
+    const seenAll = BL.state.seen || (BL.state.seen = {});
+    const seen = seenAll[kind] || [];
+    const need = kind === 'shapes' ? TASKS - 1 : TASKS;
+    const plan = BL.shuffle(BL.shuffle(names).sort((a, b) => seen.lastIndexOf(a) - seen.lastIndexOf(b)).slice(0, need));
+    if (kind === 'shapes') plan.push('build');
+    seenAll[kind] = seen.concat(plan).slice(-40);
+    BL.save();
+    return plan;
+  }
 
   /* ---------- shared UI ---------- */
   function setStep() {
@@ -47,13 +63,7 @@
 
   function renderTask() {
     setStep();
-    if (run.kind === 'shapes') (run.idx < 2 ? countTask : buildTask)();
-    else if (run.kind === 'float') floatTask();
-    else if (run.kind === 'clock') clockTask();
-    else if (run.kind === 'graph') graphTask();
-    else if (run.kind === 'light') lightTask();
-    else if (run.kind === 'states') statesTask();
-    else measureTask();
+    V[run.kind][run.plan[run.idx]]();
   }
 
   /* ---------- geometry: count ---------- */
@@ -70,7 +80,33 @@
     { name: 'מַלְבֵּן', pts: [[40, 90], [260, 90], [260, 210], [40, 210]] },
     { name: 'מְחֻמָּשׁ', pts: regular(5, 120, -Math.PI / 2) },
     { name: 'מְשֻׁשֶּׁה', pts: regular(6, 120, 0) },
+    { name: 'מְשֻׁבָּע', pts: regular(7, 120, -Math.PI / 2) },
+    { name: 'מְתֻמָּן', pts: regular(8, 120, Math.PI / 8) },
   ];
+  const UNIQUE_SHAPES = SHAPES.filter((s) => !['מְרֻבָּע', 'מַלְבֵּן'].includes(s.name)); // one name per number of corners
+
+  const polySvg = (pts, color, size) => `<svg viewBox="0 0 300 300" width="${size}" height="${size}"><polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${color}" fill-opacity=".85" stroke="#7a3b1e" stroke-width="8" stroke-linejoin="round"/></svg>`;
+
+  // name the shape (only shapes whose name is unique for their number of corners)
+  function nameTask() {
+    const shape = BL.pick(UNIQUE_SHAPES);
+    const names = BL.shuffle([shape].concat(BL.shuffle(UNIQUE_SHAPES.filter((s) => s !== shape)).slice(0, 3))).map((s) => ({ v: s.name, text: s.name }));
+    choiceTask({
+      t: 'shape-name', prompt: 'מָה הַשֵּׁם שֶׁל הַצּוּרָה?', visual: `<div class="shape-box">${polySvg(shape.pts, BL.COLORS[BL.rnd(0, 3)][0], 220)}</div>`, choices: names, answer: shape.name,
+      hint: `סוֹפְרִים אֶת הַפִּנּוֹת: יֵשׁ ${shape.pts.length}`, win: `נָכוֹן! זֶה ${shape.name}, עִם ${shape.pts.length} פִּנּוֹת ✨`, meta: { shape: shape.name }, cls: 'two',
+    });
+  }
+
+  // pick the shape with a given number of corners out of three
+  function whichTask() {
+    const shape = BL.pick(UNIQUE_SHAPES);
+    const others = BL.shuffle(UNIQUE_SHAPES.filter((s) => s !== shape)).slice(0, 2);
+    const choices = BL.shuffle([shape].concat(others)).map((s) => ({ v: s.name, html: polySvg(s.pts, BL.COLORS[BL.rnd(0, 3)][0], 96) }));
+    choiceTask({
+      t: 'shape-which', prompt: `אֵיזוֹ צוּרָה יֵשׁ לָהּ ${shape.pts.length} פִּנּוֹת?`, visual: '', choices, answer: shape.name,
+      hint: 'סוֹפְרִים אֶת הַפִּנּוֹת שֶׁל כָּל צוּרָה', win: `נָכוֹן! ${shape.name} יֵשׁ לוֹ ${shape.pts.length} פִּנּוֹת ✨`, meta: { shape: shape.name }, cls: 'three clocks',
+    });
+  }
 
   function countTask() {
     const shape = BL.pick(SHAPES.filter((s) => !run.used || !run.used.includes(s.name)));
@@ -135,6 +171,7 @@
     { name: 'מְרֻבָּע', n: 4 },
     { name: 'מַלְבֵּן', n: 4, rect: true },
     { name: 'מְחֻמָּשׁ', n: 5 },
+    { name: 'מְשֻׁשֶּׁה', n: 6 },
   ];
   const G = 5; // pegs per side
   const GAP = 60;
@@ -260,17 +297,27 @@
     { e: '🥄', name: 'כַּף מַתֶּכֶת', floats: false, why: 'הַכַּף עֲשׂוּיָה מַתֶּכֶת, אָז הִיא שׁוֹקַעַת.' },
     { e: '🎈', name: 'בָּלוֹן', floats: true, why: 'הַבָּלוֹן מָלֵא אֲוִיר, אָז הוּא צָף.' },
     { e: '🧲', name: 'מַגְנֵט', floats: false, why: 'הַמַּגְנֵט כָּבֵד, אָז הוּא שׁוֹקֵעַ.' },
+    { e: '🥥', name: 'קוֹקוֹס', floats: true, why: 'בַּקּוֹקוֹס יֵשׁ אֲוִיר וְהוּא קַל, אָז הוּא צָף.' },
+    { e: '🍌', name: 'בָּנָנָה', floats: true, why: 'הַבָּנָנָה קַלָּה, אָז הִיא צָפָה.' },
+    { e: '🔔', name: 'פַּעֲמוֹן', floats: false, why: 'הַפַּעֲמוֹן עָשׂוּי מַתֶּכֶת כְּבֵדָה, אָז הוּא שׁוֹקֵעַ.' },
+    { e: '✏️', name: 'עִפָּרוֹן', floats: true, why: 'הָעִפָּרוֹן קַל, אָז הוּא צָף.' },
+    { e: '🥕', name: 'גֶּזֶר', floats: false, why: 'הַגֶּזֶר כָּבֵד מִן הַמַּיִם, אָז הוּא שׁוֹקֵעַ.' },
+    { e: '🔩', name: 'בֹּרֶג', floats: false, why: 'הַבֹּרֶג עָשׂוּי מַתֶּכֶת, אָז הוּא שׁוֹקֵעַ.' },
+    { e: '🍋', name: 'לִימוֹן', floats: true, why: 'לַלִּימוֹן יֵשׁ קְלִפָּה עִם אֲוִיר, אָז הוּא צָף.' },
+    { e: '🥚', name: 'בֵּיצָה', floats: false, why: 'בֵּיצָה טְרִיָּה כְּבֵדָה מִן הַמַּיִם, אָז הִיא שׁוֹקַעַת.' },
+    { e: '🧊', name: 'קֶרַח', floats: true, why: 'קֶרַח קַל יוֹתֵר מִמַּיִם, אָז הוּא צָף.' },
+    { e: '⚓', name: 'עֶגְנָה', floats: false, why: 'הָעֶגְנָה עֲשׂוּיָה בַּרְזֶל כָּבֵד, אָז הִיא שׁוֹקַעַת.' },
   ];
 
   function floatTask() {
     const pool = OBJECTS.filter((o) => !run.used || !run.used.includes(o.e));
     // Mix both outcomes across the round.
-    const wantFloat = run.idx === 1 ? !run.lastFloat : BL.rnd(0, 1) === 1;
+    const wantFloat = run.lastFloat === undefined ? BL.rnd(0, 1) === 1 : !run.lastFloat;
     const same = pool.filter((o) => o.floats === wantFloat);
     const obj = BL.pick(same.length ? same : pool);
     run.used = (run.used || []).concat(obj.e);
     run.lastFloat = obj.floats;
-    const prompt = `מָה יִקְרֶה לְ${obj.name} בַּמַּיִם? צָף אוֹ שׁוֹקֵעַ?`;
+    const prompt = `${obj.name}: צָף אוֹ שׁוֹקֵעַ בַּמַּיִם?`;
     $('order-box').innerHTML = `
       <div class="card">
         <div class="prompt">${prompt} <button class="btn small ghost" id="btn-say">🔊</button></div>
@@ -367,12 +414,12 @@
     return BL.shuffle([...set.keys()]).map((k) => ({ v: k, html: ltr(k) }));
   }
 
-  function clockTask() {
+  function clockTask(mode) {
     const h = BL.rnd(1, 12);
     const m = BL.pick([0, 30]);
     const t = digital(h, m);
     const hint = 'הַמַּחוֹג הַקָּצָר (הָאָדֹם) מַרְאֶה שָׁעָה, הָאָרֹךְ (הַכָּחֹל) מַרְאֶה דַּקּוֹת. כְּשֶׁהוּא עַל 6 זֶה חֲצִי שָׁעָה';
-    if (run.idx === 1) {
+    if (mode === 'pick') {
       const opts = timeChoices(h, m).map((c) => c.v);
       const choices = opts.map((k) => { const [hh, mm] = k.split(':').map(Number); return { v: k, html: clockSvg(hh, mm, 110) }; });
       return choiceTask({ t: 'clock-pick', prompt: `אֵיזֶה שָׁעוֹן מַרְאֶה ${ltr(t)}?`, visual: '', choices, answer: t, hint, win: `נָכוֹן! ${t} ✨`, meta: { time: t }, cls: 'two clocks' });
@@ -382,7 +429,7 @@
 
   const ADJ = ['אֲדֻמּוֹת', 'צְהֻבּוֹת', 'כְּחֻלּוֹת', 'יְרֻקּוֹת'];
 
-  function graphTask() {
+  function graphTask(mode) {
     const counts = BL.shuffle([1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 4);
     const W = 300;
     const H = 230;
@@ -399,11 +446,31 @@
     const title = '<p class="muted">כַּמָּה לְבֵנִים נִמְכְּרוּ מִכָּל צֶבַע</p>';
     const dot = (i) => `<span class="dot" style="background:${BL.COLORS[i][0]}"></span>${ADJ[i]}`;
     const order = [0, 1, 2, 3];
-    if (run.idx === 0) {
+    if (mode === 'most') {
       const top = counts.indexOf(Math.max(...counts));
       return choiceTask({ t: 'graph-most', prompt: 'אֵיזֶה צֶבַע נִמְכַּר הֲכִי הַרְבֵּה?', visual: title + svg, choices: order.map((i) => ({ v: i, html: dot(i) })), answer: top, hint: 'הָעַמּוּד הַגָּבוֹהַּ בְּיוֹתֵר הוּא הֲכִי הַרְבֵּה', win: `נָכוֹן! ${ADJ[top]} ✨`, meta: {}, cls: 'two' });
     }
-    if (run.idx === 1) {
+    if (mode === 'least') {
+      const low = counts.indexOf(Math.min(...counts));
+      return choiceTask({ t: 'graph-least', prompt: 'אֵיזֶה צֶבַע נִמְכַּר הֲכִי מְעַט?', visual: title + svg, choices: order.map((i) => ({ v: i, html: dot(i) })), answer: low, hint: 'הָעַמּוּד הַנָּמוּךְ בְּיוֹתֵר הוּא הֲכִי מְעַט', win: `נָכוֹן! ${ADJ[low]} ✨`, meta: {}, cls: 'two' });
+    }
+    if (mode === 'exact') {
+      const i = BL.rnd(0, 3);
+      return choiceTask({ t: 'graph-exact', prompt: `אֵיזֶה צֶבַע נִמְכַּר בְּדִיּוּק ${counts[i]} לְבֵנִים?`, visual: title + svg, choices: order.map((k) => ({ v: k, html: dot(k) })), answer: i, hint: 'מוֹצְאִים אֶת הַמִּסְפָּר עַל הַצִּיר וּמִסְתַּכְּלִים אֵיזֶה עַמּוּד מַגִּיעַ אֵלָיו', win: `נָכוֹן! ${ADJ[i]} ✨`, meta: {}, cls: 'two' });
+    }
+    if (mode === 'compare') {
+      const [a, b] = BL.shuffle(order).slice(0, 2);
+      const more = counts[a] > counts[b] ? a : b;
+      return choiceTask({ t: 'graph-compare', prompt: `מָה נִמְכַּר יוֹתֵר: לְבֵנִים ${ADJ[a]} אוֹ לְבֵנִים ${ADJ[b]}?`, visual: title + svg, choices: [a, b].map((k) => ({ v: k, html: dot(k) })), answer: more, hint: 'הָעַמּוּד הַגָּבוֹהַּ יוֹתֵר מְסַמֵּן יוֹתֵר לְבֵנִים', win: `נָכוֹן! ${counts[more]} יוֹתֵר מִ-${counts[a] === counts[more] ? counts[b] : counts[a]} ✨`, meta: {}, cls: 'two' });
+    }
+    if (mode === 'sum') {
+      const [a, b] = BL.shuffle(order).slice(0, 2);
+      const ans = counts[a] + counts[b];
+      const nums = new Set([ans]);
+      [ans + 1, ans - 1, ans + 2, ans - 2, ans + 3].filter((x) => x > 0).forEach((x) => { if (nums.size < 4) nums.add(x); });
+      return choiceTask({ t: 'graph-sum', prompt: `כַּמָּה לְבֵנִים ${ADJ[a]} וּלְבֵנִים ${ADJ[b]} נִמְכְּרוּ בְּיַחַד?`, visual: title + svg, choices: BL.shuffle([...nums]).map((n) => ({ v: n, text: String(n) })), answer: ans, hint: `מְחַבְּרִים: ${counts[a]} + ${counts[b]}`, win: `נָכוֹן! ${counts[a]} + ${counts[b]} = ${ans} ✨`, meta: {} });
+    }
+    if (mode === 'count') {
       const i = BL.rnd(0, 3);
       const ans = counts[i];
       const nums = new Set([ans]);
@@ -438,14 +505,14 @@
     return `${s}</svg>`;
   }
 
-  function measureTask() {
+  function measureTask(mode) {
     const numChoices = (ans) => {
       const nums = new Set([ans]);
       [ans + 1, ans - 1, ans + 2, ans - 2, ans + 3].filter((x) => x > 0).forEach((x) => { if (nums.size < 4) nums.add(x); });
       return BL.shuffle([...nums]).map((n) => ({ v: n, text: `${n}` }));
     };
     const hint = 'הַלְּבֵנָה מַתְחִילָה בְּ-0. הַמִּסְפָּר שֶׁבּוֹ הִיא נִגְמֶרֶת הוּא הָאֹרֶךְ בְּסֶנְטִימֶטְרִים';
-    if (run.idx === 1) {
+    if (mode === 'diff') {
       const a = BL.rnd(5, 9);
       const b = BL.rnd(2, a - 1);
       const ans = a - b;
@@ -478,7 +545,7 @@
     </svg>`;
   }
 
-  function lightTask() {
+  function lightTask(mode) {
     const hint = 'מַסְתַּכְּלִים עַל הַצֵּל עַל הַקִּיר. הוּא נִמְתַּח כְּשֶׁהַלְּבֵנָה קְרוֹבָה לַמְּנוֹרָה';
     const animate = (from, to) => {
       const t0 = Date.now();
@@ -491,58 +558,25 @@
       };
       step();
     };
-    if (run.idx === 0 || run.idx === 1) {
-      const nearer = run.idx === 0;
-      const from = nearer ? 210 : 100;
-      const to = nearer ? 100 : 210;
-      const choices = [{ v: 'big', text: 'גָּדוֹל יוֹתֵר' }, { v: 'small', text: 'קָטָן יוֹתֵר' }, { v: 'same', text: 'אוֹתוֹ דָּבָר' }];
-      choiceTask({
-        t: nearer ? 'light-near' : 'light-far',
-        prompt: nearer ? 'מְקָרְבִים אֶת הַלְּבֵנָה לַמְּנוֹרָה. הַצֵּל עַל הַקִּיר יִהְיֶה:' : 'מַרְחִיקִים אֶת הַלְּבֵנָה מֵהַמְּנוֹרָה. הַצֵּל עַל הַקִּיר יִהְיֶה:',
-        visual: `<div id="light-box">${lightScene(from)}</div>`, choices, answer: nearer ? 'big' : 'small', hint,
-        win: nearer ? 'נָכוֹן! קָרוֹב לַמְּנוֹרָה הַצֵּל גָּדוֹל יוֹתֵר ✨' : 'נָכוֹן! רָחוֹק מֵהַמְּנוֹרָה הַצֵּל קָטָן יוֹתֵר ✨',
-        meta: {}, cls: 'wide', onSolve: () => animate(from, to),
-      });
-      return;
-    }
+    const nearer = mode === 'near';
+    const from = nearer ? 210 : 100;
+    const to = nearer ? 100 : 210;
+    const choices = [{ v: 'big', text: 'גָּדוֹל יוֹתֵר' }, { v: 'small', text: 'קָטָן יוֹתֵר' }, { v: 'same', text: 'אוֹתוֹ דָּבָר' }];
     choiceTask({
-      t: 'light-opaque', prompt: 'אֵיזֶה חֵפֶץ עוֹשֶׂה צֵל כֵּהֶה?', visual: '',
-      choices: [{ v: 'brick', html: '🧱<br>לְבֵנָה' }, { v: 'glass', html: '🥛<br>כּוֹס זְכוּכִית שְׁקוּפָה' }],
-      answer: 'brick', hint: 'אוֹר לֹא עוֹבֵר דֶּרֶךְ לְבֵנָה. דֶּרֶךְ זְכוּכִית שְׁקוּפָה הוּא עוֹבֵר',
-      win: 'נָכוֹן! אוֹר לֹא עוֹבֵר דֶּרֶךְ לְבֵנָה, אָז יֵשׁ צֵל כֵּהֶה ✨', meta: {}, cls: 'two',
+      t: nearer ? 'light-near' : 'light-far',
+      prompt: nearer ? 'מְקָרְבִים אֶת הַלְּבֵנָה לַמְּנוֹרָה. הַצֵּל עַל הַקִּיר יִהְיֶה:' : 'מַרְחִיקִים אֶת הַלְּבֵנָה מֵהַמְּנוֹרָה. הַצֵּל עַל הַקִּיר יִהְיֶה:',
+      visual: `<div id="light-box">${lightScene(from)}</div>`, choices, answer: nearer ? 'big' : 'small', hint,
+      win: nearer ? 'נָכוֹן! קָרוֹב לַמְּנוֹרָה הַצֵּל גָּדוֹל יוֹתֵר ✨' : 'נָכוֹן! רָחוֹק מֵהַמְּנוֹרָה הַצֵּל קָטָן יוֹתֵר ✨',
+      meta: {}, cls: 'wide', onSolve: () => animate(from, to),
     });
   }
 
-  /* ---------- science: solid, liquid, gas ---------- */
-  const MATTER = [
-    { e: '🧱', n: 'לְבֵנָה', s: 'solid' }, { e: '🪨', n: 'אֶבֶן', s: 'solid' }, { e: '🧊', n: 'קֶרַח', s: 'solid' }, { e: '🪵', n: 'עֵץ', s: 'solid' },
-    { e: '💧', n: 'מַיִם', s: 'liquid' }, { e: '🥛', n: 'חָלָב', s: 'liquid' }, { e: '🍯', n: 'דְּבַשׁ', s: 'liquid' }, { e: '🧃', n: 'מִיץ', s: 'liquid' },
-    { e: '💨', n: 'אֲוִיר', s: 'gas' }, { e: '♨️', n: 'אֵדִים', s: 'gas' },
-  ];
-  const CHANGES = [
-    ['קֶרַח מַחֲזִיקִים בַּשֶּׁמֶשׁ הַרְבֵּה זְמַן. מָה יִהְיֶה?', 'מַיִם', ['אֵדִים', 'אֶבֶן'], 'קֶרַח שֶׁמִּתְחַמֵּם נִמְסָה וְנַעֲשֶׂה מַיִם'],
-    ['מַיִם נִכְנָסִים לַמַּקְפִּיא. מָה יִהְיֶה?', 'קֶרַח', ['אֵדִים', 'מִיץ'], 'מַיִם שֶׁמִּתְקָרְרִים מְאֹד קוֹפְאִים וְנַעֲשִׂים קֶרַח'],
-    ['מַיִם בְּסִיר חַם מְאֹד. מָה עוֹלֶה מֵהַסִּיר?', 'אֵדִים', ['קֶרַח', 'אֶבֶן'], 'מַיִם שֶׁמִּתְחַמְּמִים מְאֹד הוֹפְכִים לְאֵדִים, וְזֶה גַּז'],
-  ];
-  const STATE_NAME = { solid: 'מוּצָק', liquid: 'נוֹזֵל', gas: 'גַּז' };
-
-  function statesTask() {
-    if (run.idx === 2) {
-      const [q, ans, bad, why] = BL.pick(CHANGES);
-      return choiceTask({ t: 'states-change', prompt: q, visual: '', choices: BL.shuffle([ans].concat(bad)).map((w) => ({ v: w, text: w })), answer: ans, hint: 'חוֹשְׁבִים: חֹם אוֹ קֹר, מָה הוּא עוֹשֶׂה לַחֹמֶר?', win: `נָכוֹן! ${why} ✨`, meta: {}, cls: 'wide' });
-    }
-    const pool = MATTER.filter((m) => !run.used || !run.used.includes(m.e));
-    const want = run.idx === 0 ? BL.pick(['solid', 'liquid']) : BL.pick(['liquid', 'gas', 'solid'].filter((s) => s !== run.lastState));
-    const m = BL.pick(pool.filter((x) => x.s === want).length ? pool.filter((x) => x.s === want) : pool);
-    run.used = (run.used || []).concat(m.e);
-    run.lastState = m.s;
-    const hints = { solid: 'מוּצָק שׁוֹמֵר עַל הַצּוּרָה שֶׁלּוֹ', liquid: 'נוֹזֵל זוֹרֵם וְלוֹקֵחַ אֶת הַצּוּרָה שֶׁל הַכְּלִי', gas: 'גַּז מְמַלֵּא אֶת כָּל הַמָּקוֹם וְקָשֶׁה לִרְאוֹת אוֹתוֹ' };
-    choiceTask({
-      t: 'states-sort', prompt: `מָה זֶה: ${m.n}?`, visual: `<div class="matter">${m.e}</div>`,
-      choices: ['solid', 'liquid', 'gas'].map((s) => ({ v: s, text: STATE_NAME[s] })), answer: m.s, hint: hints[m.s] || '',
-      win: `נָכוֹן! ${m.n} הוּא ${STATE_NAME[m.s]} ✨`, meta: { item: m.e }, cls: 'three',
-    });
-  }
+  Object.assign(V.shapes, { count: countTask, name: nameTask, which: whichTask, build: buildTask });
+  Object.assign(V.float, { predict: floatTask });
+  Object.assign(V.clock, { read: () => clockTask('read'), pick: () => clockTask('pick') });
+  Object.assign(V.graph, Object.fromEntries(['most', 'least', 'count', 'diff', 'sum', 'compare', 'exact'].map((m) => [m, () => graphTask(m)])));
+  Object.assign(V.measure, { read: () => measureTask('read'), diff: () => measureTask('diff') });
+  Object.assign(V.light, { near: () => lightTask('near'), far: () => lightTask('far') });
 
   /* ---------- list and navigation ---------- */
   const Orders = {
@@ -555,7 +589,7 @@
     },
 
     start(kind) {
-      run = { kind, idx: 0, results: [] };
+      run = { kind, idx: 0, results: [], plan: makePlan(kind) };
       $('order-title').textContent = `${KINDS[kind].ico} ${KINDS[kind].title}`;
       global.BLMain.show('order');
       renderTask();
@@ -577,6 +611,9 @@
       };
     },
   };
+
+  // the extra task variants (orders-more.js) build on these
+  Orders.kit = { V, choiceTask, clockSvg, rulerSvg, ltr, digital, OBJECTS, ADJ, run: () => run };
 
   global.Orders = Orders;
 })(window);

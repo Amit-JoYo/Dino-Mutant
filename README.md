@@ -26,6 +26,7 @@ No ads, no purchases, no accounts. Progress stays on the device (`localStorage`)
 
 Latest changes, newest first. The full history, with technical details, is in [CHANGELOG.md](CHANGELOG.md).
 
+- **2026-12-04: Much more variety in Brick Lab orders.** Light and shadow, floating, solid/liquid/gas, clock, graphs, measuring and shapes now have many question types each; every round plays three different ones and avoids the ones she just saw.
 - **2026-12-03: Full-screen worlds and a joystick for Wordlings.** Brick Lab's play mode now fills the whole screen, the first-person hands are small, and Wordlings is walked with a joystick like Brick Lab.
 - **2026-12-03: A closet for the minifigure 🎽.** Dress her minifigure with hats, faces, shirts, trousers, capes and wings, bought with 🔩 studs. Studs come from finished orders, apples in the world, and the factory. Try things on first, then buy.
 - **2026-12-03: Bigger worlds and hands.** Boards up to 96×96 studs, and in first person you now see your hands, which swing when you open a door or shake a tree.
@@ -88,7 +89,7 @@ The root is a small games menu; each game is a separate app in its own folder wi
 |---|---|
 | `index.html`, `css/menu.css`, `js/parent.js`, `sw.js`, `manifest.json` | The games menu and the parent screen for all three games |
 | `wordlings/` | Wordlings, the English game |
-| `brick-lab/` | Brick Lab: `js/orders.js` (the orders), `js/sandbox3d.js` (3D brick box, three.js in `vendor/`) with `js/parts3d.js` (the 36 parts), `js/play3d.js` (walk through the world), `js/figure3d.js` (the minifigure), `js/outfit.js` (the closet catalog) and `js/closet3d.js` (the closet screen), `js/sandbox.js` (flat fallback board), `js/factory.js` (machines, workers, customers), `js/project.js` (choose and build a car, rocket, boat or robot), `js/creatures.js`, `js/app.js` (progress, rewards, stats log), `js/stats-view.js` (parent screen), `js/main.js` (screens) |
+| `brick-lab/` | Brick Lab: `js/orders.js` (the orders) with `js/orders-more.js` (more task types for light, floating, states, clock, measuring), `js/sandbox3d.js` (3D brick box, three.js in `vendor/`) with `js/parts3d.js` (the 36 parts), `js/play3d.js` (walk through the world), `js/figure3d.js` (the minifigure), `js/outfit.js` (the closet catalog) and `js/closet3d.js` (the closet screen), `js/sandbox.js` (flat fallback board), `js/factory.js` (machines, workers, customers), `js/project.js` (choose and build a car, rocket, boat or robot), `js/creatures.js`, `js/app.js` (progress, rewards, stats log), `js/stats-view.js` (parent screen), `js/main.js` (screens) |
 | `dino/` | Dino Mutant; every file in the table below is inside this folder |
 | `firestore.rules`, `firebase.json` | Class sharing rules for the Firebase console |
 | `learning-plan.md` | Plan for the learning goals, statistics and the Brick Lab game |

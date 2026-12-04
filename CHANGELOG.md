@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-04: Brick Lab orders: many more different questions
+
+### Changed
+- **Every order now has a pool of task types and a round plays three different ones**, so the same order no longer asks the same three questions. The ones she saw least recently come first (remembered in `BL.state.seen`), so the next round differs from the last.
+- 🔦 **Light and shadow** was always the same three questions. Now 8 types: closer/further from the lamp (animated), opaque or see-through (16 items), what gives light by itself, which shadow belongs to this thing (12 black silhouettes), the sun high or low (long or short shadow, the shadow appears after she answers), which side the shadow falls, and a bank of 6 facts.
+- 🧊 **Solid, liquid, gas:** 4 types (sort 17 materials, 10 "what happens when it gets hot or cold", odd one out, and properties such as "what can be poured").
+- 🌊 **Float or sink:** 4 types (predict, which one floats or sinks, boats, why), 25 objects instead of 12. The prompt no longer glues "ל" onto the name ("לְלְבֵנָה").
+- 🕒 **Clock:** read, pick the clock, time in 1 to 3 hours, in half an hour, and hands and minutes facts.
+- 📊 **Graph:** 7 types (most, least, how many, how many more, two columns together, which is more, which colour sold exactly N).
+- 📏 **Measuring:** read, difference, longest or shortest of three, two bricks together, centimetres or metres.
+- 📐 **Shapes:** counting, naming, and picking the shape with N corners, then building (a hexagon was added; 7 and 8 corners were added to counting).
+- New code is in `js/orders-more.js` (the old tasks stay in `js/orders.js`). The parent statistics know the new task names. Cache `brick-lab-v15`.
+
 ## 2026-12-03: Full-screen play mode, smaller hands, joystick in Wordlings
 
 ### Changed

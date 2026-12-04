@@ -13,6 +13,10 @@
     count: 'ספירת צלעות ופינות', build: 'בניית צורה', float: 'ניחוש צף או שוקע', 'clock-read': 'קריאת שעון', 'clock-pick': 'בחירת שעון',
     'graph-most': 'גרף: הכי הרבה', 'graph-count': 'גרף: כמה', 'graph-diff': 'גרף: כמה יותר', measure: 'מדידה', 'measure-diff': 'מדידה: כמה יותר',
     'light-near': 'צל: מקרבים', 'light-far': 'צל: מרחיקים', 'light-opaque': 'צל: חומר אטום', 'states-sort': 'מיון חומרים', 'states-change': 'שינוי חומר',
+    'shape-name': 'שם הצורה', 'shape-which': 'איזו צורה יש לה כך וכך פינות', 'float-which': 'איזה חפץ צף או שוקע', 'float-boat': 'סירות וציפה', 'float-fact': 'למה צף או שוקע',
+    'clock-later': 'שעון: בעוד שעה', 'clock-half': 'שעון: בעוד חצי שעה', 'clock-hands': 'שעון: מחוגים ודקות', 'graph-least': 'גרף: הכי מעט', 'graph-exact': 'גרף: בדיוק כמה',
+    'graph-compare': 'גרף: מה יותר', 'graph-sum': 'גרף: חיבור עמודים', 'measure-longest': 'מדידה: הכי ארוכה', 'measure-sum': 'מדידה: חיבור אורכים', 'measure-units': 'מדידה: ס"מ או מטר',
+    'light-source': 'אור: מקור אור', 'light-shadowof': 'צל: איזה צל שייך', 'light-sun': 'צל: השמש והצל', 'light-fact': 'צל: ידע', 'states-odd': 'חומרים: מי לא שייך', 'states-property': 'חומרים: תכונות',
   };
 
   const VAL = { big: 'גדול יותר', small: 'קטן יותר', same: 'אותו דבר', solid: 'מוצק', liquid: 'נוזל', gas: 'גז', brick: 'לבנה', glass: 'זכוכית' };

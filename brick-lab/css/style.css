@@ -77,6 +77,10 @@ main { max-width: 720px; margin: 0 auto; padding: 12px; }
 .choices.three { grid-template-columns: repeat(3, 1fr); }
 .light-svg { display: block; width: 100%; max-width: 340px; margin: 6px auto; border-radius: 12px; }
 .matter { font-size: 5rem; text-align: center; margin: 6px 0; }
+.big-e { font-size: 2.2rem; line-height: 1.3; }
+.choices .choice svg { max-width: 100%; height: auto; }
+.sil { display: inline-block; font-size: 3rem; line-height: 1.2; filter: brightness(0); }
+.shape-box { text-align: center; margin: 6px 0; }
 .choices.clocks .choice { padding: 6px; }
 .clock-svg { display: block; margin: 6px auto; }
 .graph-svg, .ruler-svg { display: block; width: 100%; max-width: 340px; margin: 6px auto; }
